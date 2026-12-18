@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" fill="none">
+  <title>Android Adaptive Background</title>
+  <defs>
+    <radialGradient id="androidBg" cx="30%" cy="25%" r="85%">
+      <stop offset="0%" stop-color="#1A1E28"/>
+      <stop offset="100%" stop-color="#0B0C0F"/>
+    </radialGradient>
+  </defs>
+  <rect width="108" height="108" fill="url(#androidBg)"/>
+</svg>

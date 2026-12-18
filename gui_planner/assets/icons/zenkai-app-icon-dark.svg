@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Zenkai App Icon (Dark)</title>
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171A22"/>
+      <stop offset="100%" stop-color="#0B0C0F"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bgGrad)"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="13.5" stroke="#FFFFFF" stroke-opacity="0.09"/>
+  <g transform="translate(8, 8) scale(0.75)">
+    <path d="M 10 12.5 A 2.5 2.5 0 0 1 12.5 10 H 41.5 L 31.5 20 H 10 V 12.5 Z" fill="#F4F5F7"/>
+    <path d="M 32.5 44 H 54 V 51.5 A 2.5 2.5 0 0 1 51.5 54 H 22.5 L 32.5 44 Z" fill="#F4F5F7"/>
+    <path d="M 45 10 H 52 A 2 2 0 0 1 54 12 V 19 L 19 54 H 12 A 2 2 0 0 1 10 52 V 45 L 45 10 Z" fill="#E64840"/>
+  </g>
+</svg>

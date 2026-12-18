@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 148" fill="none">
+  <title>Zenkai Stacked Logo (Dark Background)</title>
+  <g transform="translate(74, 12) scale(1.125)">
+    <path d="M 10 12.5 A 2.5 2.5 0 0 1 12.5 10 H 41.5 L 31.5 20 H 10 V 12.5 Z" fill="#F4F5F7"/>
+    <path d="M 32.5 44 H 54 V 51.5 A 2.5 2.5 0 0 1 51.5 54 H 22.5 L 32.5 44 Z" fill="#F4F5F7"/>
+    <path d="M 45 10 H 52 A 2 2 0 0 1 54 12 V 19 L 19 54 H 12 A 2 2 0 0 1 10 52 V 45 L 45 10 Z" fill="#E64840"/>
+  </g>
+  <text x="110" y="114" text-anchor="middle" fill="#F4F5F7" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="26" font-weight="700" letter-spacing="6">ZENKAI</text>
+  <text x="110" y="134" text-anchor="middle" fill="#9CA3B4" font-family="'Inter', 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="500" letter-spacing="2">ANIME, WITHOUT THE CLUTTER</text>
+</svg>

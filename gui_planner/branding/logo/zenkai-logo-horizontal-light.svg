@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" fill="none">
+  <title>Zenkai Horizontal Logo (Light Background)</title>
+  <g transform="translate(4, 8) scale(0.75)">
+    <path d="M 10 12.5 A 2.5 2.5 0 0 1 12.5 10 H 41.5 L 31.5 20 H 10 V 12.5 Z" fill="#111318"/>
+    <path d="M 32.5 44 H 54 V 51.5 A 2.5 2.5 0 0 1 51.5 54 H 22.5 L 32.5 44 Z" fill="#111318"/>
+    <path d="M 45 10 H 52 A 2 2 0 0 1 54 12 V 19 L 19 54 H 12 A 2 2 0 0 1 10 52 V 45 L 45 10 Z" fill="#D43830"/>
+  </g>
+  <text x="64" y="42" fill="#111318" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="30" font-weight="700" letter-spacing="5.5">ZENKAI</text>
+</svg>
