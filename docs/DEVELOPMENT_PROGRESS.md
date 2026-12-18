@@ -61,6 +61,18 @@ Last updated: 2026-12-18
   scrolls in landscape; The Apothecary Diaries S3 EP01 played to 1:15 with
   subtitles and no error banner.
 
+## Windows fullscreen fix
+
+- Desktop fullscreen no longer uses the media_kit fullscreen page. That page
+  showed only the video and hid the HUD, keyboard shortcuts and Exit button.
+- Fullscreen now uses the app window (`windowManager.setFullScreen`) and keeps
+  the player frame and HUD. F toggles fullscreen, Esc exits, and the HUD
+  fullscreen button shows the exit icon. The desktop title bar is hidden while
+  the window is fullscreen.
+- Checked on Windows 11: The Apothecary Diaries S3 EP01 played in fullscreen at
+  1920x1080 without the title bar; Esc returned the window to 1360x840. The
+  fullscreen button in the HUD calls the same toggle.
+
 ## Device verification (Android, I2011 / Android 15)
 
 - Watch screen streamed The Apothecary Diaries Season 3 Episode 1 via the

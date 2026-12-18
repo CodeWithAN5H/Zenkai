@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
+import 'package:window_manager/legacy.dart';
 
 import '../../core/theme/zenkai_theme.dart';
 import '../../core/widgets/cards.dart';
@@ -70,6 +71,9 @@ class _WatchScreenState extends ConsumerState<WatchScreen> {
   bool _syncedWatch = false;
   bool _completedHandled = false;
   bool _mobileFullscreen = false;
+  bool _desktopFullscreen = false;
+  bool _theatreBeforeFullscreen = false;
+  bool _drawerBeforeFullscreen = true;
   String _drawerQuery = '';
 
   @override
@@ -568,13 +572,28 @@ class _WatchScreenState extends ConsumerState<WatchScreen> {
 
   Future<void> _toggleFullscreen() async {
     if (_isDesktopPlatform) {
-      final state = _videoKey.currentState;
-      if (state == null) return;
-      if (state.isFullscreen()) {
-        await state.exitFullscreen();
-      } else {
-        await state.enterFullscreen();
+      // Use the app window for fullscreen instead of media_kit's fullscreen
+      // route. The route replaces our player frame, so the HUD, keyboard
+      // shortcuts and the Exit button all disappear. Keep our own frame and
+      // resize the window with window_manager.
+      final next = !_desktopFullscreen;
+      if (next) {
+        _theatreBeforeFullscreen = _theatre;
+        _drawerBeforeFullscreen = _drawerOpen;
       }
+      setState(() {
+        _desktopFullscreen = next;
+        if (next) {
+          _theatre = true;
+          _drawerOpen = false;
+        } else {
+          _theatre = _theatreBeforeFullscreen;
+          _drawerOpen = _drawerBeforeFullscreen;
+        }
+      });
+      try {
+        await windowManager.setFullScreen(next);
+      } catch (_) {}
       _showHud();
     } else {
       if (_mobileFullscreen) {
@@ -819,12 +838,16 @@ class _WatchScreenState extends ConsumerState<WatchScreen> {
         const SingleActivator(LogicalKeyboardKey.space): _togglePlay,
         const SingleActivator(LogicalKeyboardKey.keyF): _toggleFullscreen,
         const SingleActivator(LogicalKeyboardKey.keyE): () {
-          if (!isCompact(context)) setState(() => _drawerOpen = !_drawerOpen);
+          if (!isCompact(context) && !_desktopFullscreen) {
+            setState(() => _drawerOpen = !_drawerOpen);
+          }
         },
         const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _seekBy(-10),
         const SingleActivator(LogicalKeyboardKey.arrowRight): () => _seekBy(10),
         const SingleActivator(LogicalKeyboardKey.escape): () {
-          if (_mobileFullscreen) {
+          if (_desktopFullscreen) {
+            _toggleFullscreen();
+          } else if (_mobileFullscreen) {
             _exitMobileFullscreen();
           } else if (!isCompact(context)) {
             _goBack();
@@ -1365,10 +1388,16 @@ class _WatchScreenState extends ConsumerState<WatchScreen> {
               label: _drawerOpen ? 'Hide Episodes' : 'Episodes',
               height: 32,
               padding: const EdgeInsets.symmetric(horizontal: 10),
-              onPressed: () => setState(() {
-                _drawerOpen = !_drawerOpen;
-                if (_drawerOpen) _theatre = false;
-              }),
+              onPressed: () {
+                if (_desktopFullscreen) {
+                  _toggleFullscreen();
+                  return;
+                }
+                setState(() {
+                  _drawerOpen = !_drawerOpen;
+                  if (_drawerOpen) _theatre = false;
+                });
+              },
             ),
             const SizedBox(width: 8),
             ZenkaiButton(
@@ -1378,11 +1407,17 @@ class _WatchScreenState extends ConsumerState<WatchScreen> {
               height: 32,
               padding: EdgeInsets.zero,
               tooltip: 'Distraction-free mode (E)',
-              onPressed: () => setState(() {
-                _theatre = !_theatre;
-                if (_theatre && _drawerOpen) _drawerOpen = false;
-                if (!_theatre) _drawerOpen = true;
-              }),
+              onPressed: () {
+                if (_desktopFullscreen) {
+                  _toggleFullscreen();
+                  return;
+                }
+                setState(() {
+                  _theatre = !_theatre;
+                  if (_theatre && _drawerOpen) _drawerOpen = false;
+                  if (!_theatre) _drawerOpen = true;
+                });
+              },
             ),
           ] else ...[
             ZenkaiButton(
@@ -1595,8 +1630,8 @@ class _WatchScreenState extends ConsumerState<WatchScreen> {
               ],
               const SizedBox(width: 4),
               _PlayerIconButton(
-                icon: _mobileFullscreen || (desktop && _theatre) || landscape ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded,
-                tooltip: 'Fullscreen (F)',
+                icon: _desktopFullscreen || _mobileFullscreen || (desktop && _theatre) || landscape ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded,
+                tooltip: _desktopFullscreen || _mobileFullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen (F)',
                 onTap: () {
                   if (landscape && !_isDesktopPlatform && !_mobileFullscreen) {
                     setState(() => _drawerOpen = !_drawerOpen);
@@ -1606,7 +1641,7 @@ class _WatchScreenState extends ConsumerState<WatchScreen> {
                 },
                 size: desktop ? 36 : 34,
               ),
-              if (desktop && _theatre) ...[
+              if (desktop && _theatre && !_desktopFullscreen) ...[
                 const SizedBox(width: 4),
                 _PlayerIconButton(
                   icon: Icons.close_fullscreen_rounded,

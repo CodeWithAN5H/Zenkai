@@ -42,11 +42,46 @@ class ZenkaiShell extends ConsumerStatefulWidget {
   ConsumerState<ZenkaiShell> createState() => _ZenkaiShellState();
 }
 
-class _ZenkaiShellState extends ConsumerState<ZenkaiShell> {
+class _ZenkaiShellState extends ConsumerState<ZenkaiShell> with WindowListener {
   bool _userCollapsed = false;
   bool _navHidden = false;
   bool _maximized = false;
+  bool _windowFullscreen = false;
   double _lastScrollY = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isDesktop) {
+      windowManager.addListener(this);
+      _syncFullscreen();
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_isDesktop) windowManager.removeListener(this);
+    super.dispose();
+  }
+
+  Future<void> _syncFullscreen() async {
+    try {
+      final value = await windowManager.isFullScreen();
+      if (mounted && value != _windowFullscreen) {
+        setState(() => _windowFullscreen = value);
+      }
+    } catch (_) {}
+  }
+
+  @override
+  void onWindowEnterFullScreen() {
+    if (mounted) setState(() => _windowFullscreen = true);
+  }
+
+  @override
+  void onWindowLeaveFullScreen() {
+    if (mounted) setState(() => _windowFullscreen = false);
+  }
 
   bool get _isWatch => widget.location.startsWith('/watch');
   bool get _isDetails => widget.location.startsWith('/anime/');
@@ -99,19 +134,20 @@ class _ZenkaiShellState extends ConsumerState<ZenkaiShell> {
       backgroundColor: canvas,
       body: Column(
         children: [
-          _DesktopTitleBar(
-            maximized: _maximized,
-            onToggleMaximize: () async {
-              if (_isDesktop) {
-                await windowManager.maximize();
-                setState(() => _maximized = true);
-              }
-            },
-            onQuickSearch: () {
-              ref.read(searchFocusTickProvider.notifier).request();
-              if (widget.location != '/discover') context.go('/discover');
-            },
-          ),
+          if (!_windowFullscreen)
+            _DesktopTitleBar(
+              maximized: _maximized,
+              onToggleMaximize: () async {
+                if (_isDesktop) {
+                  await windowManager.maximize();
+                  setState(() => _maximized = true);
+                }
+              },
+              onQuickSearch: () {
+                ref.read(searchFocusTickProvider.notifier).request();
+                if (widget.location != '/discover') context.go('/discover');
+              },
+            ),
           Expanded(
             child: Row(
               children: [
