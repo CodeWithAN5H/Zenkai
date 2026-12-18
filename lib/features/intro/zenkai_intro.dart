@@ -81,7 +81,7 @@ class _ZenkaiIntroState extends State<ZenkaiIntro> with TickerProviderStateMixin
           scale: _exiting ? 1.045 : 1.0,
           duration: exitDuration,
           curve: Curves.easeInOutCubic,
-          child: ColoredBox(
+          child: Material(
             color: ZenkaiColors.bgObsidian,
             child: AnimatedBuilder(
               animation: Listenable.merge([_enter, _ambient]),
