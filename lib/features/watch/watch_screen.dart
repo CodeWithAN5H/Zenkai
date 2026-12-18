@@ -62,6 +62,7 @@ class _WatchScreenState extends ConsumerState<WatchScreen> {
 
   bool _hudVisible = true;
   Timer? _hudTimer;
+  Timer? _errorTimer;
   bool _drawerOpen = true;
   bool _theatre = false;
 
@@ -90,15 +91,29 @@ class _WatchScreenState extends ConsumerState<WatchScreen> {
     _subs.add(_player.stream.buffer.listen((d) => _buffered.value = d));
     _subs.add(_player.stream.playing.listen((v) {
       _playing.value = v;
-      if (v) _scheduleHudHide();
+      if (v) {
+        _errorTimer?.cancel();
+        if (_playerError.value != null) _playerError.value = null;
+        _scheduleHudHide();
+      }
     }));
     _subs.add(_player.stream.buffering.listen((v) => _buffering.value = v));
     _subs.add(_player.stream.volume.listen((v) => _volume.value = v));
     _subs.add(_player.stream.rate.listen((v) => _rate.value = v));
     _subs.add(_player.stream.error.listen((e) {
       if (e.trim().isEmpty) return;
-      _playerError.value = _friendlyPlayerError(e);
-      _showHud(autoHide: false);
+      // mpv can report errors for one failed segment or decoder attempt while
+      // playback (often audio) continues. Only show the error when playback
+      // really stops, and never remove the video surface for it.
+      final posBefore = _position.value;
+      _errorTimer?.cancel();
+      _errorTimer = Timer(const Duration(milliseconds: 1400), () {
+        if (!mounted) return;
+        final stillPlaying = _player.state.playing || _position.value > posBefore;
+        if (stillPlaying) return;
+        _playerError.value = _friendlyPlayerError(e);
+        _showHud(autoHide: false);
+      });
     }));
     _subs.add(_player.stream.completed.listen((done) {
       if (done) _onCompleted();
@@ -243,6 +258,7 @@ class _WatchScreenState extends ConsumerState<WatchScreen> {
   }
 
   Future<void> _openSource(StreamSource src, {bool initial = false, int? startAtMs}) async {
+    _errorTimer?.cancel();
     _playerError.value = null;
     _position.value = Duration.zero;
     _buffered.value = Duration.zero;
@@ -334,6 +350,10 @@ class _WatchScreenState extends ConsumerState<WatchScreen> {
 
   void _onPositionTick(Duration pos) {
     if (_completedHandled) return;
+    // Playback is moving again: clear a non-fatal error banner.
+    if (_playerError.value != null && pos > Duration.zero && _player.state.playing) {
+      _playerError.value = null;
+    }
     final dur = _duration.value;
     final now = DateTime.now();
     if (now.difference(_lastSave).inSeconds >= 4 || pos == Duration.zero) {
@@ -604,7 +624,7 @@ class _WatchScreenState extends ConsumerState<WatchScreen> {
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
       builder: (ctx) => SafeArea(
-        child: Padding(
+        child: ZenkaiSheetScroll(
           padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -631,24 +651,19 @@ class _WatchScreenState extends ConsumerState<WatchScreen> {
                   padding: EdgeInsets.symmetric(vertical: 16),
                   child: Text('No sources returned by AniBridge for this episode.', style: TextStyle(fontFamily: ZText.sans, fontSize: 13, color: ZenkaiColors.textSecondary)),
                 ),
-              ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.5),
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < sources.length; i++)
-                        _OptionRow(
-                          title: '${sources[i].server} • ${sources[i].qualityLabel}',
-                          subtitle: '${sources[i].type.toUpperCase()} • ${sources[i].audio.toUpperCase()}${sources[i].subtitleType != null ? ' • ${sources[i].subtitleType}' : ''}',
-                          selected: i == _sourceIndex,
-                          onTap: () {
-                            Navigator.of(ctx).pop();
-                            _switchSource(i);
-                          },
-                        ),
-                    ],
-                  ),
-                ),
+              Column(
+                children: [
+                  for (var i = 0; i < sources.length; i++)
+                    _OptionRow(
+                      title: '${sources[i].server} • ${sources[i].qualityLabel}',
+                      subtitle: '${sources[i].type.toUpperCase()} • ${sources[i].audio.toUpperCase()}${sources[i].subtitleType != null ? ' • ${sources[i].subtitleType}' : ''}',
+                      selected: i == _sourceIndex,
+                      onTap: () {
+                        Navigator.of(ctx).pop();
+                        _switchSource(i);
+                      },
+                    ),
+                ],
               ),
               if ((_catalog?.sub.isNotEmpty ?? false) && (_catalog?.dub.isNotEmpty ?? false)) ...[
                 const SizedBox(height: 12),
@@ -685,10 +700,11 @@ class _WatchScreenState extends ConsumerState<WatchScreen> {
     final available = _usableSubtitles(src);
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: ZenkaiColors.surfaceModal,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
       builder: (ctx) => SafeArea(
-        child: Padding(
+        child: ZenkaiSheetScroll(
           padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -741,10 +757,11 @@ class _WatchScreenState extends ConsumerState<WatchScreen> {
   void _speedSheet(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: ZenkaiColors.surfaceModal,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
       builder: (ctx) => SafeArea(
-        child: Padding(
+        child: ZenkaiSheetScroll(
           padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1039,7 +1056,9 @@ class _WatchScreenState extends ConsumerState<WatchScreen> {
     final src = (_streams?.sources.isNotEmpty ?? false)
         ? _streams!.sources[_sourceIndex.clamp(0, _streams!.sources.length - 1)]
         : null;
-    final hasVideo = src != null && _loadError == null && _playerError.value == null;
+    // Keep the video surface mounted when a player error is reported, so
+    // audio that keeps playing is not left on a black screen.
+    final hasVideo = src != null && _loadError == null;
 
     final subtitleStyle = _subtitleStyle();
     final playerSurface = RepaintBoundary(
@@ -1801,6 +1820,7 @@ class _WatchScreenState extends ConsumerState<WatchScreen> {
   void dispose() {
     _saveCurrentBeforeLeave();
     _hudTimer?.cancel();
+    _errorTimer?.cancel();
     for (final s in _subs) {
       s.cancel();
     }

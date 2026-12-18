@@ -947,7 +947,7 @@ class _UpdateDialogState extends ConsumerState<_UpdateDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              content,
+              Flexible(child: SingleChildScrollView(child: content)),
               const SizedBox(height: 20),
               Wrap(
                 alignment: WrapAlignment.end,

@@ -171,7 +171,7 @@ class _StatusEditorState extends ConsumerState<_StatusEditor> {
     final total = fresh.episodes;
     final score = _scoreDraft ?? (entry?.score ?? 0);
     return SafeArea(
-      child: Padding(
+      child: ZenkaiSheetScroll(
         padding: const EdgeInsets.fromLTRB(18, 10, 18, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,

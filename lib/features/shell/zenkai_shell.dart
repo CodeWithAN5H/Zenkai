@@ -221,7 +221,14 @@ class _ZenkaiShellState extends ConsumerState<ZenkaiShell> {
                 onSearch: () => _go('/discover'),
                 onProfile: () => _go('/settings'),
               ),
-            Expanded(child: widget.child),
+            Expanded(
+              child: _isWatch || _isDetails
+                  ? widget.child
+                  : SingleChildScrollView(
+                      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                      child: widget.child,
+                    ),
+            ),
             if (showBottom)
               AnimatedSlide(
                 offset: _navHidden ? const Offset(0, 1.05) : Offset.zero,

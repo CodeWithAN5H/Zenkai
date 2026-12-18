@@ -786,6 +786,33 @@ class ZenkaiImage extends StatelessWidget {
   }
 }
 
+/// Scrollable body for bottom sheets and dialogs. Limits the height so long
+/// content (subtitle tracks, filters, sources) scrolls instead of overflowing,
+/// including in Android landscape.
+class ZenkaiSheetScroll extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final double maxHeightFraction;
+  const ZenkaiSheetScroll({
+    super.key,
+    required this.child,
+    this.padding = EdgeInsets.zero,
+    this.maxHeightFraction = 0.88,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * maxHeightFraction),
+      child: SingleChildScrollView(
+        padding: padding,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: child,
+      ),
+    );
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Toast
 // ---------------------------------------------------------------------------

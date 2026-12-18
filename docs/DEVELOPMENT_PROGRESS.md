@@ -44,6 +44,23 @@ Last updated: 2026-12-18
   last resort. Stream `headers` and top-level `subtitles` from AniBridge are
   passed to the player.
 
+## Phone scrolling and playback error fixes
+
+- Phone (compact) shell now wraps Home, Discover, My Anime, Continue Watching
+  and Settings in one vertical scroll view. Details and Watch keep their own
+  scroll handling.
+- Watch sheets (Subtitles, Streaming Sources, Speed), the Discover filter sheet,
+  the AniList status sheet and the update dialog now scroll inside a height
+  limit (`ZenkaiSheetScroll`). This fixes the Subtitle picker in landscape
+  fullscreen.
+- Player errors no longer remove the video surface. mpv can report an error
+  while audio keeps playing; the app now ignores errors while playback is
+  moving, clears the banner when playback continues, and keeps the video
+  mounted so the screen never goes black with audio only.
+- Checked on phone: Home and Settings scroll; the Subtitle sheet opens and
+  scrolls in landscape; The Apothecary Diaries S3 EP01 played to 1:15 with
+  subtitles and no error banner.
+
 ## Device verification (Android, I2011 / Android 15)
 
 - Watch screen streamed The Apothecary Diaries Season 3 Episode 1 via the

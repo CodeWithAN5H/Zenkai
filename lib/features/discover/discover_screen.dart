@@ -803,7 +803,7 @@ class _FilterSheetState extends State<_FilterSheet> {
     final bottom = MediaQuery.paddingOf(context).bottom;
     return SafeArea(
       top: false,
-      child: Padding(
+      child: ZenkaiSheetScroll(
         padding: EdgeInsets.fromLTRB(18, 10, 18, 16 + bottom),
         child: Column(
           mainAxisSize: MainAxisSize.min,
