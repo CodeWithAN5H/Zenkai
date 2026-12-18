@@ -1,0 +1,63 @@
+# Zenkai Development Progress
+
+Last updated: 2026-12-18
+
+## Milestones
+
+| # | Milestone | Status | Notes |
+| --- | --- | --- | --- |
+| 0 | Project setup, design tokens, assets, dependencies | Done | Flutter project for Windows + Android, Riverpod 3, go_router, media_kit, window_manager; fonts bundled; icons generated from branding exports (`scripts/make_icons.py`). |
+| 1 | Core theme, widgets and adaptive shell | Done | `zenkai_theme.dart`, `common.dart`, `cards.dart`, `zenkai_shell.dart` (desktop titlebar + sidebar, medium rail, compact mobile bar + bottom nav). |
+| 2 | AniList client (metadata, OAuth token, lists) | Done | GraphQL trending/popular/seasonal/recommended/search/details/list/save/delete; token stored in secure storage. |
+| 3 | AniBridge client and episode catalogs | Done | Parallel provider batches in reliability order (anikoto first, reanime last), per-anime caching, stream headers and top-level subtitles support. |
+| 4 | Home, Discover, Details, My Anime, Continue Watching screens | Done | Responsive layouts, skeletons, error/empty/offline states, actions with optimistic updates. |
+| 5 | Video player | Done | media_kit player: controls, subtitles, speed, quality/source switch, next/prev, skip intro/outro, keyboard and touch layouts, HUD auto-hide. |
+| 6 | Progress persistence and AniList sync | Done | Local progress in SharedPreferences, resume position, Continue Watching, throttled saves, 80% AniList sync once per episode, auto next. |
+| 7 | Settings and in-app updates | Done | Account, appearance, playback, subtitles, AniBridge test, cache clear, startup screen, startup + manual update checks, APK handoff (Android), ZIP self-update (Windows). |
+| 8 | CI, release workflow, docs and verification | Mostly done | GitHub Actions CI + tag release workflow, README, RELEASING guide. Verified on Windows release and Android device. |
+
+## Verification log
+
+- `flutter analyze`: 0 errors, 0 warnings (49 info-level lints).
+- `flutter test`: 4 unit tests pass (semver compare, Anime parsing, progress and settings round-trip).
+- Windows release (`build/windows/x64/runner/Release/zenkai.exe`): home screen renders
+  with live AniList data; sidebar, titlebar, hero, shelves verified by screenshot.
+- Android release APK built (109.5 MB) and installed on device `I2011`.
+  Home, hero, shelves and bottom navigation verified by screenshot.
+
+## Fixed issues during verification
+
+- `SkeletonBox` built an `AnimatedBuilder` whose builder returned the same
+  `AnimatedBuilder` (variable capture after reassignment). This caused an
+  infinite widget tree and a stack overflow in AOT (release/profile) builds.
+  Fixed by building the container inside a function.
+- Riverpod `AsyncValue.when` was replaced with `safeWhen` (in
+  `lib/core/async_value_x.dart`) while isolating the crash; kept because it
+  builds directly from `value`/`hasError` without extra callback layers.
+- Kotlin incremental compilation failed on a project path containing spaces
+  (`Could not close incremental caches`). Set `kotlin.incremental=false` in
+  `android/gradle.properties`.
+- AniList rate limiting (HTTP 429) falls back to cached home feeds and shows a
+  non-blocking notice with Retry.
+- Reanime streams are encrypted playlists; providers are now ordered so
+  standard HLS providers (anikoto, animegg, ...) are preferred and reanime is
+  last resort. Stream `headers` and top-level `subtitles` from AniBridge are
+  passed to the player.
+
+## Device verification (Android, I2011 / Android 15)
+
+- Watch screen streamed The Apothecary Diaries Season 3 Episode 1 via the
+  anikoto provider (HD-2 HLS). Video frames, subtitles, Skip Intro and the
+  Up Next list were visible in the screenshot.
+- Audio output and long playback were not measured, and Windows playback of a
+  real stream was not clicked through (the Windows 11 release build renders the
+  app shell, home feeds and navigation).
+
+## Known limitations / follow-ups
+
+- AniList OAuth needs a user-created Client ID entered in Settings (see
+  README). No default is bundled.
+- AniList list operations (My Anime) were not exercised with a real account.
+- Windows in-app update (ZIP robocopy self-update) was not exercised with a
+  real published release yet; needs the first tagged release.
+- `gui_planner/` is kept as the design reference in the repository.
