@@ -73,6 +73,21 @@ Last updated: 2026-12-18
   1920x1080 without the title bar; Esc returned the window to 1360x840. The
   fullscreen button in the HUD calls the same toggle.
 
+## Animated start intro
+
+- Added `lib/features/intro/zenkai_intro.dart`, shown on every cold start on
+  Windows and Android. It sits above the app in the `MaterialApp.router`
+  builder, so the router, home feeds and settings load behind it.
+- The intro plays for about 3.4 seconds: breathing red glow, drifting sparks,
+  rotating ring around the Zenkai mark, staggered ZENKAI wordmark and tagline,
+  and a thin progress bar. Exit is a 560 ms fade with a slight zoom into the
+  app. Reduced motion shortens it to a still card with a short fade.
+- Checked on Windows 11: intro frames rendered, and the home screen appeared
+  after the fade. The Android release APK builds with the same code.
+- This intro and the Windows fullscreen fix are on `main` after the `v0.1.0`
+  tag, so they are not in the published v0.1.0 release. Tag the next release
+  (for example `v0.1.1`) to include them.
+
 ## Device verification (Android, I2011 / Android 15)
 
 - Watch screen streamed The Apothecary Diaries Season 3 Episode 1 via the

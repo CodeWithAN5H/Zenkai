@@ -15,6 +15,7 @@ import 'features/continue_watching/continue_watching_screen.dart';
 import 'features/details/details_screen.dart';
 import 'features/discover/discover_screen.dart';
 import 'features/home/home_screen.dart';
+import 'features/intro/zenkai_intro.dart';
 import 'features/my_anime/my_anime_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/shell/zenkai_shell.dart';
@@ -133,6 +134,8 @@ class ZenkaiApp extends ConsumerStatefulWidget {
 }
 
 class _ZenkaiAppState extends ConsumerState<ZenkaiApp> {
+  bool _showIntro = true;
+
   @override
   void initState() {
     super.initState();
@@ -147,7 +150,7 @@ class _ZenkaiAppState extends ConsumerState<ZenkaiApp> {
       size: Size(1360, 840),
       minimumSize: Size(960, 640),
       center: true,
-      backgroundColor: ZenkaiColors.bgCanvas,
+      backgroundColor: ZenkaiColors.bgObsidian,
       title: 'Zenkai',
       titleBarStyle: TitleBarStyle.hidden,
       windowButtonVisibility: false,
@@ -220,7 +223,21 @@ class _ZenkaiAppState extends ConsumerState<ZenkaiApp> {
                   }
                 },
               },
-              child: Focus(autofocus: true, child: child ?? const SizedBox.shrink()),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Focus(autofocus: true, child: child ?? const SizedBox.shrink()),
+                  if (_showIntro)
+                    Positioned.fill(
+                      child: ZenkaiIntro(
+                        reducedMotion: reduce,
+                        onFinished: () {
+                          if (mounted) setState(() => _showIntro = false);
+                        },
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         );
