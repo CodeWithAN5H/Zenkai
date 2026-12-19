@@ -321,20 +321,20 @@ class AniListClient {
   Future<ListEntry> saveEntry(
     String token, {
     required int mediaId,
-    int? status,
+    ListStatus? status,
     int? progress,
     int? score,
     int? entryId,
   }) async {
     final data = await _post('''
-      mutation (\$mediaId: Int, \$status: MediaListStatus, \$progress: Int, \$score: Float, \$entryId: Int) {
+      mutation (\$mediaId: Int, \$status: MediaListStatus, \$progress: Int, \$score: Int, \$entryId: Int) {
         SaveMediaListEntry(mediaId: \$mediaId, status: \$status, progress: \$progress, scoreRaw: \$score, id: \$entryId) {
           id status progress score updatedAt
         }
       }
     ''', token: token, variables: {
       'mediaId': mediaId,
-      if (status != null) 'status': status,
+      if (status != null) 'status': status.apiValue,
       if (progress != null) 'progress': progress,
       if (score != null) 'score': score,
       if (entryId != null) 'entryId': entryId,
@@ -355,8 +355,3 @@ class AniListClient {
   }
 }
 
-/// Converts a numeric status into AniList's MediaListStatus enum integer.
-int? statusToApiInt(ListStatus? s) {
-  if (s == null) return null;
-  return ListStatus.values.indexOf(s) + 1;
-}

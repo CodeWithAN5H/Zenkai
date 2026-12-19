@@ -97,11 +97,32 @@ Last updated: 2026-12-18
   real stream was not clicked through (the Windows 11 release build renders the
   app shell, home feeds and navigation).
 
+## Watch episode switch and AniList list edits
+
+- Episode switching from the watch screen (Next chip, Up Next cards, HUD skip
+  and the desktop drawer) did nothing. GoRouter builds a page key from the
+  route pattern, so `/watch/:id/:ep` had the same page key for every episode.
+  The router updated the old page instead of creating a new one, and
+  `WatchScreen` never loaded the new episode. The watch route now uses a page
+  key with the anime id and episode number (details route too).
+- AniList list edits failed with `Variable "$score" of type "Float" used in
+  position expecting type "Int"`. The save mutation now declares `$score: Int`
+  and sends the 0-100 score directly (live API rejects scoreRaw over 100).
+- The status variable now sends the enum name (`CURRENT`, `PLANNING`, ...)
+  through the `ListStatus.apiValue` string instead of a number.
+- Completing an episode always tries to save progress to AniList now. It uses
+  the freshest cached list entry, never sends progress backwards, moves
+  Planning entries to Watching when progress becomes greater than 0, and
+  moves Watching entries to Completed when the last episode is reached.
+
 ## Known limitations / follow-ups
 
 - AniList OAuth needs a user-created Client ID entered in Settings (see
   README). No default is bundled.
 - AniList list operations (My Anime) were not exercised with a real account.
+  The save mutation syntax, variable types and score range were checked
+  against the live AniList endpoint (it passes validation and stops at the
+  auth check without a token).
 - Windows in-app update (ZIP robocopy self-update) was not exercised with a
   real published release yet; needs the first tagged release.
 - `gui_planner/` is kept as the design reference in the repository.

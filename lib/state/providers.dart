@@ -648,7 +648,11 @@ class MyAnimeNotifier extends AsyncNotifier<Map<ListStatus, List<Anime>>> {
     final clamped = (progress < 0) ? 0 : (anime.episodes != null && progress > anime.episodes! ? anime.episodes! : progress);
     final current = anime.listEntry;
     var status = current?.status ?? ListStatus.current;
-    if (anime.episodes != null && clamped >= anime.episodes! && status == ListStatus.current) {
+    if (status == ListStatus.planning && clamped > 0) {
+      status = ListStatus.current;
+    }
+    if (anime.episodes != null && anime.episodes! > 0 && clamped >= anime.episodes! &&
+        (status == ListStatus.current || status == ListStatus.planning)) {
       status = ListStatus.completed;
     }
     final override = ListEntry(
@@ -663,7 +667,7 @@ class MyAnimeNotifier extends AsyncNotifier<Map<ListStatus, List<Anime>>> {
         token,
         mediaId: anime.id,
         progress: clamped,
-        status: statusToApiInt(status),
+        status: status,
         entryId: cur?.id,
       ),
       localOverride: override,
@@ -688,7 +692,7 @@ class MyAnimeNotifier extends AsyncNotifier<Map<ListStatus, List<Anime>>> {
       (client, token, cur) => client.saveEntry(
         token,
         mediaId: anime.id,
-        status: statusToApiInt(status),
+        status: status,
         entryId: cur?.id,
       ),
       localOverride: override,
@@ -708,7 +712,7 @@ class MyAnimeNotifier extends AsyncNotifier<Map<ListStatus, List<Anime>>> {
       (client, token, cur) => client.saveEntry(
         token,
         mediaId: anime.id,
-        score: score * 10,
+        score: score,
         entryId: cur?.id,
       ),
       localOverride: override,

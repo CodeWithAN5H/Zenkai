@@ -23,10 +23,10 @@ import 'features/watch/watch_screen.dart';
 import 'state/providers.dart';
 import 'state/ui_state.dart';
 
-Page<void> _fadePage(GoRouterState state, Widget child, {bool slideUp = true}) {
+Page<void> _fadePage(GoRouterState state, Widget child, {bool slideUp = true, LocalKey? pageKey}) {
   final desktop = !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
   return CustomTransitionPage<void>(
-    key: state.pageKey,
+    key: pageKey ?? state.pageKey,
     child: child,
     transitionDuration: const Duration(milliseconds: 200),
     reverseTransitionDuration: const Duration(milliseconds: 160),
@@ -107,6 +107,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             pageBuilder: (context, state) => _fadePage(
               state,
               DetailsScreen(animeId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0),
+              pageKey: ValueKey('anime-${state.pathParameters['id'] ?? ''}'),
             ),
           ),
           GoRoute(
@@ -118,6 +119,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 episode: int.tryParse(state.pathParameters['ep'] ?? '') ?? 1,
               ),
               slideUp: false,
+              pageKey: ValueKey('watch-${state.pathParameters['id'] ?? ''}-${state.pathParameters['ep'] ?? ''}'),
             ),
           ),
         ],

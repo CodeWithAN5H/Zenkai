@@ -403,7 +403,19 @@ class _WatchScreenState extends ConsumerState<WatchScreen> {
     final ep = _episode;
     if (details == null || ep == null) return;
     final target = episodeNumber ?? ep.number;
-    final anime = details.anime;
+    var anime = details.anime;
+    // Use the freshest cached list entry so progress is never sent backwards.
+    final cached = ref.read(myAnimeProvider).value;
+    if (cached != null) {
+      for (final list in cached.values) {
+        for (final a in list) {
+          if (a.id == anime.id) {
+            anime = anime.copyWith(listEntry: a.listEntry);
+            break;
+          }
+        }
+      }
+    }
     final entry = anime.listEntry;
     if (entry != null && entry.progress >= target) return;
     try {
@@ -424,7 +436,7 @@ class _WatchScreenState extends ConsumerState<WatchScreen> {
     if (ep != null && dur > Duration.zero) {
       _saveProgressNow(dur, dur);
     }
-    if (!_syncedWatch && ep != null) {
+    if (ep != null) {
       _syncedWatch = true;
       _syncToAniList(markWatched: true, episodeNumber: ep.number);
     }
