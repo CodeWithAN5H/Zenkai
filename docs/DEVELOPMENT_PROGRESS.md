@@ -140,6 +140,31 @@ Last updated: 2026-12-20
   phone account stays signed in. It was checked with a temporary widget test
   at phone size (1080x2408, DPR 2.75) and threw no overflow exceptions.
 
+## Local AniBridge PoC
+
+- Ran isolated Windows and Android proofs of concept outside the production
+  code. Production Zenkai files and the Cloudflare AniBridge default are
+  unchanged. Full results are in `docs/LOCAL_ANIBRIDGE_POC.md`.
+- Windows: bundled Node 24 plus AniBridge started in 0.28-0.36 s on a random
+  loopback port. Provider episodes, watch extraction and Pahenime/AnimeSalt
+  proxy media worked for 7 providers. A temporary test with the real
+  `AniBridgeClient` confirmed episodes and streams work, but `testConnection()`
+  fails because the local root serves HTML instead of JSON.
+- Android: a separate PoC Flutter app started nodejs-mobile `libnode.so` on
+  arm64 through JNI. Server ready in about 3-4 s; Anikoto, Reanime, Anizone and
+  AnimeSalt worked, and AnimeSalt proxy segments downloaded on Wi-Fi.
+- Android block: the wreq Android arm64 binding aborts the app process
+  (SIGABRT) when Pahenime, AnimeNoSub, Ani.pm or MMani is called. Pahenime
+  playback could not run on Android.
+- Android memory in debug build: about 383-400 MB PSS. The server stayed up
+  after HOME for 20 s but died on `am kill` or task removal; relaunch restarted
+  it in about 3 s. Mobile data provider access was unreliable (Jio LTE).
+- Size: arm64 release PoC APK 85.2 MiB, adding about 74 MB to a production
+  arm64 release. Windows bundle about 114 MB.
+- Recommendation: integrate Windows only after loopback bind, root/health fix,
+  dynamic port and timeout fixes. Keep Cloudflare on Android until wreq and
+  lifecycle/memory issues are fixed.
+
 ## Known limitations / follow-ups
 
 - AniList OAuth needs a user-created Client ID entered in Settings (see
