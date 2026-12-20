@@ -1,6 +1,6 @@
 # Zenkai Development Progress
 
-Last updated: 2026-12-18
+Last updated: 2026-12-20
 
 ## Milestones
 
@@ -114,6 +114,31 @@ Last updated: 2026-12-18
   the freshest cached list entry, never sends progress backwards, moves
   Planning entries to Watching when progress becomes greater than 0, and
   moves Watching entries to Completed when the last episode is reached.
+
+## Phone pixel overflow fixes
+
+- Switching to My Anime showed a short overflow blink. The shell wrapped the
+  whole page navigator in one scroll view. When a tall page (Settings) faded
+  out, the navigator shrank to the new page height and the old page overflowed
+  by 2766 px. Each compact or medium page now has its own scroll view
+  (`_PageScroll` in `lib/app.dart`), so the page keeps its height during the
+  transition. Desktop widths still use the shell scroll view.
+- Phone landscape used the medium rail layout, which had no scroll view, no
+  safe area and no padding. Long pages like My Anime overflowed. The medium
+  layout now uses `SafeArea` and padding, and pages in medium width scroll.
+  My Anime now uses its mobile header below 1024 px width, because the wide
+  header row overflowed in phone landscape.
+- Settings > AniList Account overflowed on a phone: the redirect URL and the
+  Client ID button shared a row with a text field, and the connected profile
+  row had a non-flexible status text. In compact width the redirect URL sits
+  on its own line, the Client ID and token fields stack above their buttons,
+  and the profile card puts Sync Now below the name row.
+- Checked on phone (I2011, 1080x2408): Settings to My Anime transition has no
+  overflow strip in rapid frames; My Anime, Settings and the connected AniList
+  card fit in portrait; My Anime and Settings fit and scroll in landscape.
+- The logged-out AniList connect form was not shown on the phone because the
+  phone account stays signed in. It was checked with a temporary widget test
+  at phone size (1080x2408, DPR 2.75) and threw no overflow exceptions.
 
 ## Known limitations / follow-ups
 

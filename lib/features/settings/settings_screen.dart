@@ -447,48 +447,101 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Widget _account(AsyncValue<AuthState> authAsync, AuthState? auth, AppSettings s, SettingsNotifier n) {
+    final compact = isCompact(context);
     final connected = auth?.isConnected ?? false;
     if (connected) {
+      final syncButton = ZenkaiButton(
+        label: 'Sync Now',
+        height: 36,
+        onPressed: () {
+          ref.invalidate(myAnimeProvider);
+          ref.read(authProvider.notifier).refresh();
+          ZenkaiToast.show(context, 'AniList lists refreshed');
+        },
+      );
       return _SettingsCard(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-          child: Row(
-            children: [
-              ClipOval(
-                child: SizedBox(
-                  width: 44,
-                  height: 44,
-                  child: ZenkaiImage(url: auth!.profile!.avatarUrl, cacheWidth: 140, fallbackLabel: null, fallbackMarkSize: 20),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
+          child: compact
+              ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('@${auth.profile!.name}', style: ZText.cardTitle().copyWith(fontSize: 15)),
-                    const SizedBox(height: 3),
-                    const Row(
+                    Row(
                       children: [
-                        Icon(Icons.verified_user_outlined, size: 13, color: ZenkaiColors.success),
-                        SizedBox(width: 5),
-                        Text('Token active • Synced with AniList', style: TextStyle(fontFamily: ZText.sans, fontSize: 12.5, color: ZenkaiColors.textSecondary)),
+                        ClipOval(
+                          child: SizedBox(
+                            width: 44,
+                            height: 44,
+                            child: ZenkaiImage(url: auth!.profile!.avatarUrl, cacheWidth: 140, fallbackLabel: null, fallbackMarkSize: 20),
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '@${auth.profile!.name}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: ZText.cardTitle().copyWith(fontSize: 15),
+                              ),
+                              const SizedBox(height: 3),
+                              const Row(
+                                children: [
+                                  Icon(Icons.verified_user_outlined, size: 13, color: ZenkaiColors.success),
+                                  SizedBox(width: 5),
+                                  Flexible(
+                                    child: Text(
+                                      'Token active • Synced with AniList',
+                                      style: TextStyle(fontFamily: ZText.sans, fontSize: 12.5, color: ZenkaiColors.textSecondary),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
+                    const SizedBox(height: 12),
+                    syncButton,
+                  ],
+                )
+              : Row(
+                  children: [
+                    ClipOval(
+                      child: SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: ZenkaiImage(url: auth!.profile!.avatarUrl, cacheWidth: 140, fallbackLabel: null, fallbackMarkSize: 20),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('@${auth.profile!.name}', style: ZText.cardTitle().copyWith(fontSize: 15)),
+                          const SizedBox(height: 3),
+                          const Row(
+                            children: [
+                              Icon(Icons.verified_user_outlined, size: 13, color: ZenkaiColors.success),
+                              SizedBox(width: 5),
+                              Flexible(
+                                child: Text(
+                                  'Token active • Synced with AniList',
+                                  style: TextStyle(fontFamily: ZText.sans, fontSize: 12.5, color: ZenkaiColors.textSecondary),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    syncButton,
                   ],
                 ),
-              ),
-              ZenkaiButton(
-                label: 'Sync Now',
-                height: 36,
-                onPressed: () {
-                  ref.invalidate(myAnimeProvider);
-                  ref.read(authProvider.notifier).refresh();
-                  ZenkaiToast.show(context, 'AniList lists refreshed');
-                },
-              ),
-            ],
-          ),
         ),
         _SettingsRow(
           title: 'Auto-sync episode progress',
@@ -531,53 +584,105 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               style: TextStyle(fontFamily: ZText.sans, fontSize: 12.5, height: 1.5, color: ZenkaiColors.textSecondary),
             ),
             const SizedBox(height: 6),
-            Row(
-              children: [
-                const Text('Redirect URL: ', style: TextStyle(fontFamily: ZText.sans, fontSize: 12, color: ZenkaiColors.textTertiary)),
-                Text(AniListClient.pinRedirect, style: ZText.monoStyle.copyWith(fontSize: 11.5, color: ZenkaiColors.textSecondary)),
-                const SizedBox(width: 6),
-                GestureDetector(
-                  onTap: () => copyText(context, AniListClient.pinRedirect, label: 'Redirect URL copied'),
-                  child: const Icon(Icons.copy_rounded, size: 14, color: ZenkaiColors.textTertiary),
-                ),
-              ],
-            ),
+            if (compact)
+              Row(
+                children: [
+                  const Text('Redirect URL:', style: TextStyle(fontFamily: ZText.sans, fontSize: 12, color: ZenkaiColors.textTertiary)),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () => copyText(context, AniListClient.pinRedirect, label: 'Redirect URL copied'),
+                    child: const Padding(
+                      padding: EdgeInsets.all(4),
+                      child: Icon(Icons.copy_rounded, size: 14, color: ZenkaiColors.textTertiary),
+                    ),
+                  ),
+                ],
+              )
+            else
+              Row(
+                children: [
+                  const Text('Redirect URL: ', style: TextStyle(fontFamily: ZText.sans, fontSize: 12, color: ZenkaiColors.textTertiary)),
+                  Flexible(
+                    child: Text(
+                      AniListClient.pinRedirect,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ZText.monoStyle.copyWith(fontSize: 11.5, color: ZenkaiColors.textSecondary),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  GestureDetector(
+                    onTap: () => copyText(context, AniListClient.pinRedirect, label: 'Redirect URL copied'),
+                    child: const Icon(Icons.copy_rounded, size: 14, color: ZenkaiColors.textTertiary),
+                  ),
+                ],
+              ),
+            if (compact) ...[
+              const SizedBox(height: 2),
+              Text(AniListClient.pinRedirect, style: ZText.monoStyle.copyWith(fontSize: 11.5, color: ZenkaiColors.textSecondary)),
+            ],
             const SizedBox(height: 14),
             _FieldLabel('AniList API Client ID'),
             const SizedBox(height: 6),
-            Row(
-              children: [
-                Expanded(child: _TextInput(controller: _clientIdController, hint: 'e.g. 12345')),
-                const SizedBox(width: 10),
-                ZenkaiButton(
-                  label: 'Open AniList Authorization',
-                  icon: Icons.open_in_new_rounded,
-                  height: 40,
-                  onPressed: _openAniListAuthorize,
-                ),
-              ],
-            ),
+            if (compact) ...[
+              _TextInput(controller: _clientIdController, hint: 'e.g. 12345'),
+              const SizedBox(height: 8),
+              ZenkaiButton(
+                label: 'Open AniList Authorization',
+                icon: Icons.open_in_new_rounded,
+                height: 40,
+                expanded: true,
+                onPressed: _openAniListAuthorize,
+              ),
+            ] else
+              Row(
+                children: [
+                  Expanded(child: _TextInput(controller: _clientIdController, hint: 'e.g. 12345')),
+                  const SizedBox(width: 10),
+                  ZenkaiButton(
+                    label: 'Open AniList Authorization',
+                    icon: Icons.open_in_new_rounded,
+                    height: 40,
+                    onPressed: _openAniListAuthorize,
+                  ),
+                ],
+              ),
             const SizedBox(height: 16),
             _FieldLabel('Access Token'),
             const SizedBox(height: 6),
-            Row(
-              children: [
-                Expanded(
-                  child: _TextInput(
-                    controller: _tokenController,
-                    hint: 'Paste the AniList access token here',
-                    obscure: true,
+            if (compact) ...[
+              _TextInput(
+                controller: _tokenController,
+                hint: 'Paste the AniList access token here',
+                obscure: true,
+              ),
+              const SizedBox(height: 8),
+              ZenkaiButton(
+                label: _connecting ? 'Connecting...' : 'Connect',
+                variant: ZenkaiButtonVariant.accent,
+                height: 40,
+                expanded: true,
+                onPressed: _connecting ? null : () => _connectAniList(_tokenController.text),
+              ),
+            ] else
+              Row(
+                children: [
+                  Expanded(
+                    child: _TextInput(
+                      controller: _tokenController,
+                      hint: 'Paste the AniList access token here',
+                      obscure: true,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                ZenkaiButton(
-                  label: _connecting ? 'Connecting...' : 'Connect',
-                  variant: ZenkaiButtonVariant.accent,
-                  height: 40,
-                  onPressed: _connecting ? null : () => _connectAniList(_tokenController.text),
-                ),
-              ],
-            ),
+                  const SizedBox(width: 10),
+                  ZenkaiButton(
+                    label: _connecting ? 'Connecting...' : 'Connect',
+                    variant: ZenkaiButtonVariant.accent,
+                    height: 40,
+                    onPressed: _connecting ? null : () => _connectAniList(_tokenController.text),
+                  ),
+                ],
+              ),
             if (auth?.warning != null) ...[
               const SizedBox(height: 8),
               Text(auth!.warning!, style: const TextStyle(fontFamily: ZText.sans, fontSize: 12, color: ZenkaiColors.warning)),

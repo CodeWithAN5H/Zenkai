@@ -65,6 +65,24 @@ Page<void> _fadePage(GoRouterState state, Widget child, {bool slideUp = true, Lo
   );
 }
 
+/// Gives each phone or medium-width page its own scroll view so a tall page
+/// keeps its height during route transitions and cannot overflow. Desktop
+/// widths use the shell scroll view instead.
+class _PageScroll extends StatelessWidget {
+  final Widget child;
+  const _PageScroll({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final desktop = !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
+    if (desktop && MediaQuery.sizeOf(context).width >= 1024) return child;
+    return SingleChildScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      child: child,
+    );
+  }
+}
+
 final routerProvider = Provider<GoRouter>((ref) {
   final startup = ref.read(settingsProvider).defaultStartupScreen;
   final initialLocation = switch (startup) {
@@ -84,23 +102,23 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: '/',
-            pageBuilder: (context, state) => _fadePage(state, const HomeScreen()),
+            pageBuilder: (context, state) => _fadePage(state, const _PageScroll(child: HomeScreen())),
           ),
           GoRoute(
             path: '/discover',
-            pageBuilder: (context, state) => _fadePage(state, const DiscoverScreen()),
+            pageBuilder: (context, state) => _fadePage(state, const _PageScroll(child: DiscoverScreen())),
           ),
           GoRoute(
             path: '/my-anime',
-            pageBuilder: (context, state) => _fadePage(state, const MyAnimeScreen()),
+            pageBuilder: (context, state) => _fadePage(state, const _PageScroll(child: MyAnimeScreen())),
           ),
           GoRoute(
             path: '/continue-watching',
-            pageBuilder: (context, state) => _fadePage(state, const ContinueWatchingScreen()),
+            pageBuilder: (context, state) => _fadePage(state, const _PageScroll(child: ContinueWatchingScreen())),
           ),
           GoRoute(
             path: '/settings',
-            pageBuilder: (context, state) => _fadePage(state, const SettingsScreen()),
+            pageBuilder: (context, state) => _fadePage(state, const _PageScroll(child: SettingsScreen())),
           ),
           GoRoute(
             path: '/anime/:id',

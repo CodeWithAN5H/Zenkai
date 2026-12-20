@@ -52,7 +52,9 @@ class _MyAnimeScreenState extends ConsumerState<MyAnimeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final compact = isCompact(context);
+    // Use the mobile header on phones and medium-width layouts too; the wide
+    // header row overflows below desktop widths.
+    final compact = MediaQuery.sizeOf(context).width < 1024;
     final authAsync = ref.watch(authProvider);
     final auth = authAsync.value;
     final listsAsync = ref.watch(myAnimeProvider);

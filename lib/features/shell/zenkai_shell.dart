@@ -195,13 +195,12 @@ class _ZenkaiShellState extends ConsumerState<ZenkaiShell> with WindowListener {
     }
     return Scaffold(
       backgroundColor: canvas,
-      body: Row(
-        children: [
-          Container(
-            width: 72,
-            color: ZenkaiColors.sidebar(oled),
-            child: SafeArea(
-              right: false,
+      body: SafeArea(
+        child: Row(
+          children: [
+            Container(
+              width: 72,
+              color: ZenkaiColors.sidebar(oled),
               child: Column(
                 children: [
                   const SizedBox(height: 14),
@@ -222,17 +221,20 @@ class _ZenkaiShellState extends ConsumerState<ZenkaiShell> with WindowListener {
                 ],
               ),
             ),
-          ),
-          Container(width: 1, color: ZenkaiColors.borderSubtle),
-          Expanded(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1100),
-                child: widget.child,
+            Container(width: 1, color: ZenkaiColors.borderSubtle),
+            Expanded(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1100),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+                    child: widget.child,
+                  ),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -257,14 +259,7 @@ class _ZenkaiShellState extends ConsumerState<ZenkaiShell> with WindowListener {
                 onSearch: () => _go('/discover'),
                 onProfile: () => _go('/settings'),
               ),
-            Expanded(
-              child: _isWatch || _isDetails
-                  ? widget.child
-                  : SingleChildScrollView(
-                      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                      child: widget.child,
-                    ),
-            ),
+            Expanded(child: widget.child),
             if (showBottom)
               AnimatedSlide(
                 offset: _navHidden ? const Offset(0, 1.05) : Offset.zero,
