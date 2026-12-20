@@ -39,7 +39,7 @@ class AniListClient {
     synonyms
     description(asHtml: false)
     studios(isMain: true) { nodes { name } }
-    mediaListEntry { id status progress score }
+    mediaListEntry { id status progress scoreRaw: score(format: POINT_100) }
   ''';
 
   Future<Map<String, dynamic>> _post(
@@ -225,13 +225,13 @@ class AniListClient {
           relations {
             edges {
               relationType(version: 2)
-              node { id title { romaji english native } coverImage { large } format status episodes mediaListEntry { id status progress score } }
+              node { id title { romaji english native } coverImage { large } format status episodes mediaListEntry { id status progress scoreRaw: score(format: POINT_100) } }
             }
           }
           recommendations(perPage: 10, sort: [RATING_DESC]) {
             nodes {
               mediaRecommendation {
-                id title { romaji english native } coverImage { extraLarge large } format status episodes seasonYear averageScore genres mediaListEntry { id status progress score }
+                id title { romaji english native } coverImage { extraLarge large } format status episodes seasonYear averageScore genres mediaListEntry { id status progress scoreRaw: score(format: POINT_100) }
               }
             }
           }
@@ -286,7 +286,7 @@ class AniListClient {
               id
               status
               progress
-              score
+              scoreRaw: score(format: POINT_100)
               updatedAt
               media { $_mediaFields }
             }
@@ -329,7 +329,7 @@ class AniListClient {
     final data = await _post('''
       mutation (\$mediaId: Int, \$status: MediaListStatus, \$progress: Int, \$score: Int, \$entryId: Int) {
         SaveMediaListEntry(mediaId: \$mediaId, status: \$status, progress: \$progress, scoreRaw: \$score, id: \$entryId) {
-          id status progress score updatedAt
+          id status progress scoreRaw: score(format: POINT_100) updatedAt
         }
       }
     ''', token: token, variables: {

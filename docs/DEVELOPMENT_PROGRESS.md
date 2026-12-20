@@ -169,14 +169,29 @@ Last updated: 2026-12-20
   Cloudflare on Android. The roadmap decision is to abandon local AniBridge
   entirely and continue with Cloudflare.
 
+## Real-account AniList test (Android phone)
+
+- Tested the debug build on the phone (I2011, 1080x2408) signed in as @4NSH,
+  using "Is It Wrong to Try to Pick Up Girls in a Dungeon? III" (Watching,
+  0/12, Not rated). The account was restored to Watching (1), Planning (26),
+  Completed (26), progress 0/12 and Not rated.
+- Fixed score round-trip. List queries read `score` in the account's own
+  format (5 stars), so saving 50 / 100 showed `3 / 100` after refresh. List
+  queries now request `scoreRaw: score(format: POINT_100)` and keep writing
+  `scoreRaw`. On the phone, 50 / 100 stayed 50 / 100 after refresh and
+  clearing showed Not rated.
+- Fixed missing toast and Undo after the status sheet closed. Sheet actions
+  used the sheet context after `pop`. The sheet now gets the host context
+  and ref. On the phone, progress, status and score all showed a toast;
+  Undo on progress and status restored the previous value on AniList.
+- Progress +1/-1, status changes and score saves survived a refresh.
+- Not exercised yet: automatic playback sync (80% and Mark Watched on the
+  watch screen) with the real account.
+
 ## Known limitations / follow-ups
 
 - AniList OAuth needs a user-created Client ID entered in Settings (see
   README). No default is bundled.
-- AniList list operations (My Anime) were not exercised with a real account.
-  The save mutation syntax, variable types and score range were checked
-  against the live AniList endpoint (it passes validation and stops at the
-  auth check without a token).
 - Windows in-app update (ZIP robocopy self-update) was not exercised with a
   real published release yet; needs the first tagged release.
 - `gui_planner/` is kept as the design reference in the repository.

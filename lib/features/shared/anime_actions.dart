@@ -135,13 +135,15 @@ Future<void> showAnimeStatusSheet(BuildContext context, WidgetRef ref, Anime ani
     isScrollControlled: true,
     backgroundColor: ZenkaiColors.surfaceModal,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
-    builder: (ctx) => _StatusEditor(anime: anime),
+    builder: (ctx) => _StatusEditor(anime: anime, hostContext: context, hostRef: ref),
   );
 }
 
 class _StatusEditor extends ConsumerStatefulWidget {
   final Anime anime;
-  const _StatusEditor({required this.anime});
+  final BuildContext hostContext;
+  final WidgetRef hostRef;
+  const _StatusEditor({required this.anime, required this.hostContext, required this.hostRef});
 
   @override
   ConsumerState<_StatusEditor> createState() => _StatusEditorState();
@@ -152,14 +154,14 @@ class _StatusEditorState extends ConsumerState<_StatusEditor> {
 
   Future<void> _setStatus(ListStatus s) async {
     Navigator.of(context).pop();
-    await setAnimeStatus(context, ref, widget.anime, s);
+    await setAnimeStatus(widget.hostContext, widget.hostRef, widget.anime, s);
   }
 
   Future<void> _bump(int delta) async {
     final fresh = withFreshEntry(ref, widget.anime);
     final current = fresh.listEntry?.progress ?? 0;
     Navigator.of(context).pop();
-    await changeAnimeProgress(context, ref, fresh, current + delta);
+    await changeAnimeProgress(widget.hostContext, widget.hostRef, fresh, current + delta);
   }
 
   @override
@@ -212,7 +214,7 @@ class _StatusEditorState extends ConsumerState<_StatusEditor> {
                     icon: Icons.delete_outline,
                     onTap: () {
                       Navigator.of(context).pop();
-                      removeFromList(context, ref, fresh);
+                      removeFromList(widget.hostContext, widget.hostRef, fresh);
                     },
                   ),
               ],
@@ -285,12 +287,15 @@ class _StatusEditorState extends ConsumerState<_StatusEditor> {
                     final value = (v / 5).round() * 5;
                     try {
                       await ref.read(myAnimeProvider.notifier).setScore(fresh, value);
-                      if (context.mounted) {
-                        Navigator.of(context).pop();
-                        ZenkaiToast.show(context, 'Rated ${fresh.title} $value / 100');
+                      if (!context.mounted) return;
+                      Navigator.of(context).pop();
+                      if (widget.hostContext.mounted) {
+                        ZenkaiToast.show(widget.hostContext, 'Rated ${fresh.title} $value / 100');
                       }
                     } catch (e) {
-                      if (context.mounted) ZenkaiToast.show(context, _cleanError(e), type: ToastType.error);
+                      if (widget.hostContext.mounted) {
+                        ZenkaiToast.show(widget.hostContext, _cleanError(e), type: ToastType.error);
+                      }
                     }
                   },
                 ),

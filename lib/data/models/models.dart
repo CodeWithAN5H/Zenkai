@@ -63,7 +63,7 @@ class ListEntry {
         id: _asInt(j['id']) ?? 0,
         status: ListStatus.fromApi(j['status'] as String?) ?? ListStatus.current,
         progress: _asInt(j['progress']) ?? 0,
-        score: _asDouble(j['score'])?.round(),
+        score: _asDouble(j['scoreRaw'] ?? j['score'])?.round(),
         updatedAt: _asInt(j['updatedAt']),
       );
 
