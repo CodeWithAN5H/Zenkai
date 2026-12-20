@@ -188,6 +188,24 @@ Last updated: 2026-12-20
 - Not exercised yet: automatic playback sync (80% and Mark Watched on the
   watch screen) with the real account.
 
+## Phone layout and touch follow-ups
+
+- Settings segmented choices (theme, density, stream quality, subtitle
+  options, default startup screen) stacked as full-width rows on the phone
+  because each chip expanded inside `Wrap`. Chips now keep their text width
+  and use 36 px height on compact widths. The switch gets a 44 px tall hit
+  area.
+- My Anime poster card +1 and menu buttons grew from 26 to 36 px (the phone
+  grid shows +1 only).
+- The Continue Watching compact header gives the title the free width with
+  an ellipsis, so it does not overflow on narrow phones.
+- Added a Continue Watching icon to the phone top bar when local watch
+  progress exists. It opens `/continue-watching` from any tab.
+- Checked on the phone (I2011, 393x876 dp): Settings chips sit on one row;
+  the Continue Watching header fits; the top bar icon opens Continue
+  Watching. During the account test, the My Anime rate-limit error panel
+  also showed its message and Retry button worked after the limit reset.
+
 ## Known limitations / follow-ups
 
 - AniList OAuth needs a user-created Client ID entered in Settings (see

@@ -257,6 +257,7 @@ class _ZenkaiShellState extends ConsumerState<ZenkaiShell> with WindowListener {
             if (!hideChrome)
               _MobileTopBar(
                 onSearch: () => _go('/discover'),
+                onContinueWatching: () => _go('/continue-watching'),
                 onProfile: () => _go('/settings'),
               ),
             Expanded(child: widget.child),
@@ -889,12 +890,14 @@ class _RailButtonState extends State<_RailButton> {
 
 class _MobileTopBar extends ConsumerWidget {
   final VoidCallback onSearch;
+  final VoidCallback onContinueWatching;
   final VoidCallback onProfile;
-  const _MobileTopBar({required this.onSearch, required this.onProfile});
+  const _MobileTopBar({required this.onSearch, required this.onContinueWatching, required this.onProfile});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authProvider).value;
+    final hasProgress = ref.watch(continueWatchingProvider).isNotEmpty;
     final oled = ref.watch(settingsProvider.select((s) => s.oledBlack));
     return Container(
       decoration: BoxDecoration(
@@ -922,6 +925,10 @@ class _MobileTopBar extends ConsumerWidget {
                   ),
                 ),
                 const Spacer(),
+                if (hasProgress) ...[
+                  _CircleIconButton(icon: Icons.play_circle_outline_rounded, tooltip: 'Continue Watching', onTap: onContinueWatching),
+                  const SizedBox(width: 8),
+                ],
                 _CircleIconButton(icon: Icons.search_rounded, tooltip: 'Search', onTap: onSearch),
                 const SizedBox(width: 8),
                 GestureDetector(

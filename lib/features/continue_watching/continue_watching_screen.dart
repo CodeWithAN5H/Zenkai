@@ -69,13 +69,21 @@ class ContinueWatchingScreen extends ConsumerWidget {
               children: [
                 _BackButton(onTap: () => context.go('/')),
                 const SizedBox(width: 10),
-                Text('Continue Watching', style: ZText.h1(compact: true)),
-                const Spacer(),
-                if (items.isNotEmpty)
+                Expanded(
+                  child: Text(
+                    'Continue Watching',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ZText.h1(compact: true),
+                  ),
+                ),
+                if (items.isNotEmpty) ...[
+                  const SizedBox(width: 8),
                   Text(
                     '${items.length} ${items.length == 1 ? 'title' : 'titles'}',
                     style: ZText.meta,
                   ),
+                ],
               ],
             ),
           )

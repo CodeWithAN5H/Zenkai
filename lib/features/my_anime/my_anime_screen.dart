@@ -463,7 +463,7 @@ class _PlusOneButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final atEnd = total != null && progress >= total!;
-    final size = compact ? 26.0 : 40.0;
+    final size = compact ? 36.0 : 40.0;
     return Opacity(
       opacity: atEnd ? 0.4 : 1,
       child: ZenkaiButton(
@@ -486,7 +486,7 @@ class _MenuButton extends ConsumerWidget {
     return ZenkaiButton(
       label: '',
       icon: Icons.more_horiz_rounded,
-      height: 26,
+      height: 36,
       padding: EdgeInsets.zero,
       tooltip: 'Change status',
       onPressed: () => showAnimeStatusSheet(context, ref, anime),

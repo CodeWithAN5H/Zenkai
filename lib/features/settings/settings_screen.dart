@@ -1238,28 +1238,35 @@ class _ZSwitchState extends State<_ZSwitch> {
       toggled: widget.value,
       button: true,
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: () => widget.onChanged(!widget.value),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          curve: Curves.easeOut,
+        child: SizedBox(
           width: 42,
-          height: 24,
-          padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(
-            color: widget.value ? ZenkaiColors.accentPrimary : ZenkaiColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: widget.value ? ZenkaiColors.accentPrimary : ZenkaiColors.borderDefault),
-          ),
-          child: AnimatedAlign(
-            duration: const Duration(milliseconds: 160),
-            curve: Curves.easeOut,
-            alignment: widget.value ? Alignment.centerRight : Alignment.centerLeft,
-            child: Container(
-              width: 16,
-              height: 16,
+          height: 44,
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              curve: Curves.easeOut,
+              width: 42,
+              height: 24,
+              padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
-                color: widget.value ? Colors.white : ZenkaiColors.textSecondary,
-                shape: BoxShape.circle,
+                color: widget.value ? ZenkaiColors.accentPrimary : ZenkaiColors.surfaceElevated,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: widget.value ? ZenkaiColors.accentPrimary : ZenkaiColors.borderDefault),
+              ),
+              child: AnimatedAlign(
+                duration: const Duration(milliseconds: 160),
+                curve: Curves.easeOut,
+                alignment: widget.value ? Alignment.centerRight : Alignment.centerLeft,
+                child: Container(
+                  width: 16,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    color: widget.value ? Colors.white : ZenkaiColors.textSecondary,
+                    shape: BoxShape.circle,
+                  ),
+                ),
               ),
             ),
           ),
@@ -1277,6 +1284,7 @@ class _SegmentedChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = isCompact(context);
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
@@ -1294,20 +1302,22 @@ class _SegmentedChoice extends StatelessWidget {
               onTap: () => onSelect(v),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 140),
-                height: 30,
-                padding: const EdgeInsets.symmetric(horizontal: 11),
-                alignment: Alignment.center,
+                height: compact ? 36 : 30,
+                padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 11),
                 decoration: BoxDecoration(
                   color: v == selected ? ZenkaiColors.surfaceElevated : Colors.transparent,
                   borderRadius: BorderRadius.circular(5),
                 ),
-                child: Text(
-                  v,
-                  style: TextStyle(
-                    fontFamily: ZText.sans,
-                    fontSize: 12.5,
-                    fontWeight: v == selected ? FontWeight.w600 : FontWeight.w500,
-                    color: v == selected ? ZenkaiColors.textPrimary : ZenkaiColors.textSecondary,
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    v,
+                    style: TextStyle(
+                      fontFamily: ZText.sans,
+                      fontSize: 12.5,
+                      fontWeight: v == selected ? FontWeight.w600 : FontWeight.w500,
+                      color: v == selected ? ZenkaiColors.textPrimary : ZenkaiColors.textSecondary,
+                    ),
                   ),
                 ),
               ),
