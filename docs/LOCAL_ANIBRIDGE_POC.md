@@ -1,5 +1,10 @@
 # Local AniBridge PoC results
 
+**Status: abandoned.** The local AniBridge server approach is not part of the
+roadmap. Do not implement it in Zenkai. Production keeps the remote Cloudflare
+AniBridge endpoint (`https://anibridge.anshsingh411k.workers.dev`). This page
+keeps the PoC findings for reference only.
+
 Isolated proofs of concept for running AniBridge locally on Windows and Android.
 No production Zenkai files were changed. The Cloudflare AniBridge endpoint stays
 the default.

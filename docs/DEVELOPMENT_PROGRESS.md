@@ -140,8 +140,12 @@ Last updated: 2026-12-20
   phone account stays signed in. It was checked with a temporary widget test
   at phone size (1080x2408, DPR 2.75) and threw no overflow exceptions.
 
-## Local AniBridge PoC
+## Local AniBridge PoC (abandoned)
 
+- Decision: the local AniBridge server approach is abandoned for the current
+  roadmap. Production keeps the remote Cloudflare AniBridge endpoint
+  (`https://anibridge.anshsingh411k.workers.dev`). No Node.js, nodejs-mobile or
+  local server code is bundled in Zenkai.
 - Ran isolated Windows and Android proofs of concept outside the production
   code. Production Zenkai files and the Cloudflare AniBridge default are
   unchanged. Full results are in `docs/LOCAL_ANIBRIDGE_POC.md`.
@@ -161,9 +165,9 @@ Last updated: 2026-12-20
   it in about 3 s. Mobile data provider access was unreliable (Jio LTE).
 - Size: arm64 release PoC APK 85.2 MiB, adding about 74 MB to a production
   arm64 release. Windows bundle about 114 MB.
-- Recommendation: integrate Windows only after loopback bind, root/health fix,
-  dynamic port and timeout fixes. Keep Cloudflare on Android until wreq and
-  lifecycle/memory issues are fixed.
+- PoC recommendation was to integrate Windows only after fixes and keep
+  Cloudflare on Android. The roadmap decision is to abandon local AniBridge
+  entirely and continue with Cloudflare.
 
 ## Known limitations / follow-ups
 
