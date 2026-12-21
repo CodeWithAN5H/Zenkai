@@ -146,7 +146,7 @@ class AniListClient {
       return _mediaList('''\n      query (\$page: Int, \$perPage: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: false, sort: [TRENDING_DESC, POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage});
     }
     final nonAdult = await _mediaList('''\n      query (\$page: Int, \$perPage: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: false, sort: [TRENDING_DESC, POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage});
-    final adult = await _mediaList('''\n      query (\$page: Int, \$perPage: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: true, sort: [TRENDING_DESC, POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage});
+    final adult = await _mediaList('''\n      query (\$page: Int, \$perPage: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: true, genre_not_in: ["Hentai"], sort: [TRENDING_DESC, POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage});
     return _mergeAnime(nonAdult, adult, perPage);
   }
 
@@ -155,7 +155,7 @@ class AniListClient {
       return _mediaList('''\n      query (\$page: Int, \$perPage: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: false, sort: [POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage});
     }
     final nonAdult = await _mediaList('''\n      query (\$page: Int, \$perPage: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: false, sort: [POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage});
-    final adult = await _mediaList('''\n      query (\$page: Int, \$perPage: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: true, sort: [POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage});
+    final adult = await _mediaList('''\n      query (\$page: Int, \$perPage: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: true, genre_not_in: ["Hentai"], sort: [POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage});
     return _mergeAnime(nonAdult, adult, perPage);
   }
 
@@ -164,7 +164,7 @@ class AniListClient {
       return _mediaList('''\n      query (\$page: Int, \$perPage: Int, \$season: MediaSeason, \$year: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: false, season: \$season, seasonYear: \$year, sort: [POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage, 'season': season, 'year': year});
     }
     final nonAdult = await _mediaList('''\n      query (\$page: Int, \$perPage: Int, \$season: MediaSeason, \$year: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: false, season: \$season, seasonYear: \$year, sort: [POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage, 'season': season, 'year': year});
-    final adult = await _mediaList('''\n      query (\$page: Int, \$perPage: Int, \$season: MediaSeason, \$year: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: true, season: \$season, seasonYear: \$year, sort: [POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage, 'season': season, 'year': year});
+    final adult = await _mediaList('''\n      query (\$page: Int, \$perPage: Int, \$season: MediaSeason, \$year: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: true, genre_not_in: ["Hentai"], season: \$season, seasonYear: \$year, sort: [POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage, 'season': season, 'year': year});
     return _mergeAnime(nonAdult, adult, perPage);
   }
 
@@ -174,7 +174,7 @@ class AniListClient {
         return _mediaList('''\n        query (\$page: Int, \$perPage: Int, \$genres: [String]) {\n          Page(page: \$page, perPage: \$perPage) {\n            media(type: ANIME, isAdult: false, genre_in: \$genres, sort: [SCORE_DESC, POPULARITY_DESC]) { $_mediaFields }\n          }\n        }\n      ''', variables: {'page': 1, 'perPage': 12, 'genres': genres.take(3).toList()}, token: token);
       }
       final nonAdult = await _mediaList('''\n        query (\$page: Int, \$perPage: Int, \$genres: [String]) {\n          Page(page: \$page, perPage: \$perPage) {\n            media(type: ANIME, isAdult: false, genre_in: \$genres, sort: [SCORE_DESC, POPULARITY_DESC]) { $_mediaFields }\n          }\n        }\n      ''', variables: {'page': 1, 'perPage': 12, 'genres': genres.take(3).toList()}, token: token);
-      final adult = await _mediaList('''\n        query (\$page: Int, \$perPage: Int, \$genres: [String]) {\n          Page(page: \$page, perPage: \$perPage) {\n            media(type: ANIME, isAdult: true, genre_in: \$genres, sort: [SCORE_DESC, POPULARITY_DESC]) { $_mediaFields }\n          }\n        }\n      ''', variables: {'page': 1, 'perPage': 12, 'genres': genres.take(3).toList()}, token: token);
+      final adult = await _mediaList('''\n        query (\$page: Int, \$perPage: Int, \$genres: [String]) {\n          Page(page: \$page, perPage: \$perPage) {\n            media(type: ANIME, isAdult: true, genre_not_in: ["Hentai"], genre_in: \$genres, sort: [SCORE_DESC, POPULARITY_DESC]) { $_mediaFields }\n          }\n        }\n      ''', variables: {'page': 1, 'perPage': 12, 'genres': genres.take(3).toList()}, token: token);
       return _mergeAnime(nonAdult, adult, 12);
     }
     return trending(page: 2, perPage: 12, includeAdult: includeAdult);
@@ -199,7 +199,7 @@ class AniListClient {
     String buildArgs({bool? adult}) {
       final b = StringBuffer('type: ANIME');
       if (adult == true) {
-        b.write(', isAdult: true');
+        b.write(', isAdult: true, genre_not_in: ["Hentai"]');
       } else {
         b.write(', isAdult: false');
       }
