@@ -216,6 +216,12 @@ class _PosterCardState extends State<PosterCard> {
                       ),
                       if (badge != null)
                         Positioned(top: 8, left: 8, child: badge),
+                      if (a.isAdult)
+                        Positioned(
+                          top: 8,
+                          right: 8,
+                          child: MonoBadge('18+', color: Colors.white, background: const Color(0xD9C0392B)),
+                        ),
                       if (widget.onPlay != null)
                         Positioned(
                           right: 10,

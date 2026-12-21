@@ -433,6 +433,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             trailing: _ZSwitch(value: s.autoCheckUpdates, onChanged: n.setAutoCheckUpdates),
           ),
           _SettingsRow(
+            title: 'Show Adult (18+) Content',
+            subtitle: 'Include adult-rated anime in Home feeds and Discover. Off by default.',
+            trailing: _ZSwitch(value: s.showAdultContent, onChanged: n.setShowAdultContent),
+          ),
+          _SettingsRow(
             title: 'Image & Metadata Cache',
             subtitle: _cacheLabel,
             trailing: ZenkaiButton(

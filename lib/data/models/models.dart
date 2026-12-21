@@ -96,6 +96,7 @@ class Anime {
   final String? description;
   final List<String> synonyms;
   final ListEntry? listEntry;
+  final bool isAdult;
 
   const Anime({
     required this.id,
@@ -116,6 +117,7 @@ class Anime {
     this.description,
     this.synonyms = const [],
     this.listEntry,
+    this.isAdult = false,
   });
 
   factory Anime.fromJson(Map<String, dynamic> j, {ListEntry? listEntry}) {
@@ -150,6 +152,7 @@ class Anime {
       listEntry: listEntry ?? (j['mediaListEntry'] != null
           ? ListEntry.fromJson(j['mediaListEntry'] as Map<String, dynamic>)
           : null),
+      isAdult: j['isAdult'] == true,
     );
   }
 
@@ -567,6 +570,7 @@ class AppSettings {
   final bool autoCheckUpdates;
   final String anilistClientId;
   final bool autoSyncProgress;
+  final bool showAdultContent;
 
   const AppSettings({
     this.oledBlack = false,
@@ -584,6 +588,7 @@ class AppSettings {
     this.autoCheckUpdates = true,
     this.anilistClientId = '',
     this.autoSyncProgress = true,
+    this.showAdultContent = false,
   });
 
   AppSettings copyWith({
@@ -602,6 +607,7 @@ class AppSettings {
     bool? autoCheckUpdates,
     String? anilistClientId,
     bool? autoSyncProgress,
+    bool? showAdultContent,
   }) {
     return AppSettings(
       oledBlack: oledBlack ?? this.oledBlack,
@@ -619,6 +625,7 @@ class AppSettings {
       autoCheckUpdates: autoCheckUpdates ?? this.autoCheckUpdates,
       anilistClientId: anilistClientId ?? this.anilistClientId,
       autoSyncProgress: autoSyncProgress ?? this.autoSyncProgress,
+      showAdultContent: showAdultContent ?? this.showAdultContent,
     );
   }
 
@@ -638,6 +645,7 @@ class AppSettings {
         'autoCheckUpdates': autoCheckUpdates,
         'anilistClientId': anilistClientId,
         'autoSyncProgress': autoSyncProgress,
+        'showAdultContent': showAdultContent,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> j) {
@@ -658,6 +666,7 @@ class AppSettings {
       autoCheckUpdates: j['autoCheckUpdates'] as bool? ?? d.autoCheckUpdates,
       anilistClientId: j['anilistClientId'] as String? ?? d.anilistClientId,
       autoSyncProgress: j['autoSyncProgress'] as bool? ?? d.autoSyncProgress,
+      showAdultContent: j['showAdultContent'] as bool? ?? d.showAdultContent,
     );
   }
 }

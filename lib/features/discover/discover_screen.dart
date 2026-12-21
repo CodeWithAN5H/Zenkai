@@ -764,6 +764,7 @@ class _FilterSheetState extends State<_FilterSheet> {
   late String? _year = widget.state.yearRange;
   late String? _format = widget.state.format;
   late String? _status = widget.state.status;
+  late bool _includeAdult = widget.state.includeAdult;
   late final bool _hasQuery = widget.state.query.trim().isNotEmpty;
 
   int get _count =>
@@ -772,7 +773,8 @@ class _FilterSheetState extends State<_FilterSheet> {
       (_year != null ? 1 : 0) +
       (_format != null ? 1 : 0) +
       (_status != null ? 1 : 0) +
-      (_hasQuery ? 1 : 0);
+      (_hasQuery ? 1 : 0) +
+      (_includeAdult ? 1 : 0);
 
   void _apply() {
     widget.notifier.applyFilters(
@@ -782,6 +784,7 @@ class _FilterSheetState extends State<_FilterSheet> {
       yearRange: _year,
       format: _format,
       status: _status,
+      includeAdult: _includeAdult,
     );
     Navigator.of(context).pop();
   }
@@ -794,6 +797,7 @@ class _FilterSheetState extends State<_FilterSheet> {
       _year = null;
       _format = null;
       _status = null;
+      _includeAdult = false;
     });
     widget.notifier.reset();
   }
@@ -900,6 +904,17 @@ class _FilterSheetState extends State<_FilterSheet> {
               children: [
                 ZenkaiChip(label: 'Any', selected: _status == null, height: 36, onTap: () => setState(() => _status = null)),
                 for (final e in _statuses.entries) ZenkaiChip(label: e.value, selected: _status == e.key, height: 36, onTap: () => setState(() => _status = e.key)),
+              ],
+            ),
+            const SizedBox(height: 16),
+            const _SheetLabel('Adult Content'),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ZenkaiChip(label: 'Off', selected: !_includeAdult, height: 36, onTap: () => setState(() => _includeAdult = false)),
+                ZenkaiChip(label: 'Include 18+', selected: _includeAdult, height: 36, onTap: () => setState(() => _includeAdult = true)),
               ],
             ),
             const SizedBox(height: 20),

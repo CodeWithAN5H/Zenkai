@@ -153,7 +153,16 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
                                   style: ZText.overline,
                                 ),
                                 const SizedBox(height: 6),
-                                Text(anime.title, style: ZText.h1().copyWith(fontSize: 34, height: 1.15)),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Expanded(child: Text(anime.title, style: ZText.h1().copyWith(fontSize: 34, height: 1.15))),
+                                    if (anime.isAdult) ...[
+                                      const SizedBox(width: 10),
+                                      const MonoBadge('18+', color: Colors.white, background: Color(0xD9C0392B)),
+                                    ],
+                                  ],
+                                ),
                                 const SizedBox(height: 4),
                                 Text(
                                   [
@@ -430,7 +439,15 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
                               style: ZText.overline,
                             ),
                             const SizedBox(height: 4),
-                            Text(anime.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: ZText.h1(compact: true)),
+                            Row(
+                              children: [
+                                Expanded(child: Text(anime.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: ZText.h1(compact: true))),
+                                if (anime.isAdult) ...[
+                                  const SizedBox(width: 8),
+                                  const MonoBadge('18+', color: Colors.white, background: Color(0xD9C0392B)),
+                                ],
+                              ],
+                            ),
                             if (anime.nativeTitle != null) ...[
                               const SizedBox(height: 3),
                               Text(

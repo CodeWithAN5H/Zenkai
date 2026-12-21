@@ -51,6 +51,11 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setAutoCheckUpdates(bool v) => _update(state.copyWith(autoCheckUpdates: v));
   void setAnilistClientId(String v) => _update(state.copyWith(anilistClientId: v.trim()));
   void setAutoSync(bool v) => _update(state.copyWith(autoSyncProgress: v));
+  void setShowAdultContent(bool v) {
+    _update(state.copyWith(showAdultContent: v));
+    ref.invalidate(feedsProvider);
+    ref.invalidate(discoverProvider);
+  }
 }
 
 final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(SettingsNotifier.new);
@@ -176,6 +181,7 @@ class FeedsNotifier extends AsyncNotifier<HomeFeeds> {
 
   @override
   Future<HomeFeeds> build() async {
+    final includeAdult = ref.watch(settingsProvider.select((s) => s.showAdultContent));
     final client = ref.read(anilistClientProvider);
     final now = DateTime.now();
     final season = currentSeasonName(now);
@@ -191,10 +197,10 @@ class FeedsNotifier extends AsyncNotifier<HomeFeeds> {
 
     try {
       final results = await Future.wait([
-        client.trending(perPage: 15),
-        client.popular(perPage: 15),
-        client.seasonal(season: season, year: year, perPage: 15),
-        client.recommended(genres: watchingGenres.take(3).toList()),
+        client.trending(perPage: 15, includeAdult: includeAdult),
+        client.popular(perPage: 15, includeAdult: includeAdult),
+        client.seasonal(season: season, year: year, perPage: 15, includeAdult: includeAdult),
+        client.recommended(genres: watchingGenres.take(3).toList(), includeAdult: includeAdult),
       ]);
       final trending = results[0];
       final popular = results[1];
@@ -258,6 +264,7 @@ class DiscoverState {
   final String? yearRange;
   final String? format;
   final String? status;
+  final bool includeAdult;
   final List<Anime> results;
   final bool loading;
   final bool loadingMore;
@@ -274,6 +281,7 @@ class DiscoverState {
     this.yearRange,
     this.format,
     this.status,
+    this.includeAdult = false,
     this.results = const [],
     this.loading = false,
     this.loadingMore = false,
@@ -289,7 +297,8 @@ class DiscoverState {
       mode != 'All' ||
       yearRange != null ||
       format != null ||
-      status != null;
+      status != null ||
+      includeAdult;
 
   int get filterCount =>
       genres.length +
@@ -297,7 +306,8 @@ class DiscoverState {
       (yearRange != null ? 1 : 0) +
       (format != null ? 1 : 0) +
       (status != null ? 1 : 0) +
-      (query.trim().isNotEmpty ? 1 : 0);
+      (query.trim().isNotEmpty ? 1 : 0) +
+      (includeAdult ? 1 : 0);
 
   DiscoverState copyWith({
     String? query,
@@ -307,6 +317,7 @@ class DiscoverState {
     Object? yearRange = _sentinel,
     Object? format = _sentinel,
     Object? status = _sentinel,
+    bool? includeAdult,
     List<Anime>? results,
     bool? loading,
     bool? loadingMore,
@@ -323,6 +334,7 @@ class DiscoverState {
       yearRange: yearRange == _sentinel ? this.yearRange : yearRange as String?,
       format: format == _sentinel ? this.format : format as String?,
       status: status == _sentinel ? this.status : status as String?,
+      includeAdult: includeAdult ?? this.includeAdult,
       results: results ?? this.results,
       loading: loading ?? this.loading,
       loadingMore: loadingMore ?? this.loadingMore,
@@ -343,8 +355,9 @@ class DiscoverNotifier extends Notifier<DiscoverState> {
   @override
   DiscoverState build() {
     ref.onDispose(() => _debounce?.cancel());
+    final includeAdult = ref.read(settingsProvider).showAdultContent;
     Future.microtask(search);
-    return const DiscoverState(loading: true);
+    return DiscoverState(loading: true, includeAdult: includeAdult);
   }
 
   void setQuery(String q) {
@@ -402,6 +415,11 @@ class DiscoverNotifier extends Notifier<DiscoverState> {
     search();
   }
 
+  void setIncludeAdult(bool v) {
+    state = state.copyWith(includeAdult: v);
+    search();
+  }
+
   /// Applies a group of filter changes in one request.
   void applyFilters({
     required String mode,
@@ -410,6 +428,7 @@ class DiscoverNotifier extends Notifier<DiscoverState> {
     required String? yearRange,
     required String? format,
     required String? status,
+    bool? includeAdult,
   }) {
     _debounce?.cancel();
     state = state.copyWith(
@@ -419,6 +438,7 @@ class DiscoverNotifier extends Notifier<DiscoverState> {
       yearRange: yearRange,
       format: format,
       status: status,
+      includeAdult: includeAdult,
     );
     search();
   }
@@ -449,6 +469,7 @@ class DiscoverNotifier extends Notifier<DiscoverState> {
             page: page,
             perPage: 30,
             token: ref.read(authTokenProvider),
+            includeAdult: ref.read(settingsProvider).showAdultContent && s.includeAdult,
           );
       if (id != _requestId) return;
       final merged = loadMore ? [...s.results, ...list] : list;

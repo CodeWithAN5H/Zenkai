@@ -40,6 +40,7 @@ class AniListClient {
     description(asHtml: false)
     studios(isMain: true) { nodes { name } }
     mediaListEntry { id status progress scoreRaw: score(format: POINT_100) }
+    isAdult
   ''';
 
   Future<Map<String, dynamic>> _post(
@@ -121,47 +122,62 @@ class AniListClient {
         .toList();
   }
 
-  Future<List<Anime>> trending({int page = 1, int perPage = 12}) {
-    return _mediaList('''
-      query (\$page: Int, \$perPage: Int) {
-        Page(page: \$page, perPage: \$perPage) {
-          media(type: ANIME, isAdult: false, sort: [TRENDING_DESC, POPULARITY_DESC]) { $_mediaFields }
-        }
+  // Merges two sorted lists by alternating items, de-duplicating by id.
+  List<Anime> _mergeAnime(List<Anime> a, List<Anime> b, int limit) {
+    final out = <Anime>[];
+    final seen = <int>{};
+    var i = 0, j = 0;
+    while (out.length < limit && (i < a.length || j < b.length)) {
+      if (i < a.length) {
+        if (seen.add(a[i].id)) out.add(a[i]);
+        i++;
+        if (out.length >= limit) break;
       }
-    ''', variables: {'page': page, 'perPage': perPage});
-  }
-
-  Future<List<Anime>> popular({int page = 1, int perPage = 12}) {
-    return _mediaList('''
-      query (\$page: Int, \$perPage: Int) {
-        Page(page: \$page, perPage: \$perPage) {
-          media(type: ANIME, isAdult: false, sort: [POPULARITY_DESC]) { $_mediaFields }
-        }
+      if (j < b.length) {
+        if (seen.add(b[j].id)) out.add(b[j]);
+        j++;
       }
-    ''', variables: {'page': page, 'perPage': perPage});
-  }
-
-  Future<List<Anime>> seasonal({required String season, required int year, int page = 1, int perPage = 12}) {
-    return _mediaList('''
-      query (\$page: Int, \$perPage: Int, \$season: MediaSeason, \$year: Int) {
-        Page(page: \$page, perPage: \$perPage) {
-          media(type: ANIME, isAdult: false, season: \$season, seasonYear: \$year, sort: [POPULARITY_DESC]) { $_mediaFields }
-        }
-      }
-    ''', variables: {'page': page, 'perPage': perPage, 'season': season, 'year': year});
-  }
-
-  Future<List<Anime>> recommended({List<String> genres = const [], String? token}) {
-    if (genres.isNotEmpty) {
-      return _mediaList('''
-        query (\$page: Int, \$perPage: Int, \$genres: [String]) {
-          Page(page: \$page, perPage: \$perPage) {
-            media(type: ANIME, isAdult: false, genre_in: \$genres, sort: [SCORE_DESC, POPULARITY_DESC]) { $_mediaFields }
-          }
-        }
-      ''', variables: {'page': 1, 'perPage': 12, 'genres': genres.take(3).toList()}, token: token);
     }
-    return trending(page: 2, perPage: 12);
+    return out;
+  }
+
+  Future<List<Anime>> trending({int page = 1, int perPage = 12, bool includeAdult = false}) async {
+    if (!includeAdult || page != 1) {
+      return _mediaList('''\n      query (\$page: Int, \$perPage: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: false, sort: [TRENDING_DESC, POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage});
+    }
+    final nonAdult = await _mediaList('''\n      query (\$page: Int, \$perPage: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: false, sort: [TRENDING_DESC, POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage});
+    final adult = await _mediaList('''\n      query (\$page: Int, \$perPage: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: true, sort: [TRENDING_DESC, POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage});
+    return _mergeAnime(nonAdult, adult, perPage);
+  }
+
+  Future<List<Anime>> popular({int page = 1, int perPage = 12, bool includeAdult = false}) async {
+    if (!includeAdult || page != 1) {
+      return _mediaList('''\n      query (\$page: Int, \$perPage: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: false, sort: [POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage});
+    }
+    final nonAdult = await _mediaList('''\n      query (\$page: Int, \$perPage: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: false, sort: [POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage});
+    final adult = await _mediaList('''\n      query (\$page: Int, \$perPage: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: true, sort: [POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage});
+    return _mergeAnime(nonAdult, adult, perPage);
+  }
+
+  Future<List<Anime>> seasonal({required String season, required int year, int page = 1, int perPage = 12, bool includeAdult = false}) async {
+    if (!includeAdult || page != 1) {
+      return _mediaList('''\n      query (\$page: Int, \$perPage: Int, \$season: MediaSeason, \$year: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: false, season: \$season, seasonYear: \$year, sort: [POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage, 'season': season, 'year': year});
+    }
+    final nonAdult = await _mediaList('''\n      query (\$page: Int, \$perPage: Int, \$season: MediaSeason, \$year: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: false, season: \$season, seasonYear: \$year, sort: [POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage, 'season': season, 'year': year});
+    final adult = await _mediaList('''\n      query (\$page: Int, \$perPage: Int, \$season: MediaSeason, \$year: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(type: ANIME, isAdult: true, season: \$season, seasonYear: \$year, sort: [POPULARITY_DESC]) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage, 'season': season, 'year': year});
+    return _mergeAnime(nonAdult, adult, perPage);
+  }
+
+  Future<List<Anime>> recommended({List<String> genres = const [], String? token, bool includeAdult = false}) async {
+    if (genres.isNotEmpty) {
+      if (!includeAdult) {
+        return _mediaList('''\n        query (\$page: Int, \$perPage: Int, \$genres: [String]) {\n          Page(page: \$page, perPage: \$perPage) {\n            media(type: ANIME, isAdult: false, genre_in: \$genres, sort: [SCORE_DESC, POPULARITY_DESC]) { $_mediaFields }\n          }\n        }\n      ''', variables: {'page': 1, 'perPage': 12, 'genres': genres.take(3).toList()}, token: token);
+      }
+      final nonAdult = await _mediaList('''\n        query (\$page: Int, \$perPage: Int, \$genres: [String]) {\n          Page(page: \$page, perPage: \$perPage) {\n            media(type: ANIME, isAdult: false, genre_in: \$genres, sort: [SCORE_DESC, POPULARITY_DESC]) { $_mediaFields }\n          }\n        }\n      ''', variables: {'page': 1, 'perPage': 12, 'genres': genres.take(3).toList()}, token: token);
+      final adult = await _mediaList('''\n        query (\$page: Int, \$perPage: Int, \$genres: [String]) {\n          Page(page: \$page, perPage: \$perPage) {\n            media(type: ANIME, isAdult: true, genre_in: \$genres, sort: [SCORE_DESC, POPULARITY_DESC]) { $_mediaFields }\n          }\n        }\n      ''', variables: {'page': 1, 'perPage': 12, 'genres': genres.take(3).toList()}, token: token);
+      return _mergeAnime(nonAdult, adult, 12);
+    }
+    return trending(page: 2, perPage: 12, includeAdult: includeAdult);
   }
 
   /// Discover search with filters. [mode] is All, Trending, Popular or This Season.
@@ -178,66 +194,56 @@ class AniListClient {
     int page = 1,
     int perPage = 30,
     String? token,
+    bool includeAdult = false,
   }) async {
-    final args = StringBuffer('type: ANIME, isAdult: false');
-    if (query.trim().isNotEmpty) {
-      final safe = query.trim().replaceAll('"', '\\"');
-      args.write(', search: "$safe"');
-    }
-    if (genres.isNotEmpty) {
-      args.write(', genre_in: ${jsonEncode(genres)}');
-    }
-    if (yearRange != null && yearRange.isNotEmpty) {
-      args.write(', seasonYear: $yearRange');
-    }
-    if (format != null && format.isNotEmpty) {
-      args.write(', format: $format');
-    }
-    if (status != null && status.isNotEmpty) {
-      args.write(', status: $status');
-    }
-    if (mode == 'This Season' && season != null && seasonYear != null) {
-      args.write(', season: $season, seasonYear: $seasonYear');
-    }
-    final sortValue = switch (sort) {
-      'Score' => 'SCORE_DESC',
-      'Newest' => 'START_DATE_DESC',
-      'Title' => 'TITLE_ROMAJI',
-      'Trending' => 'TRENDING_DESC',
-      _ => mode == 'Trending' ? 'TRENDING_DESC' : 'POPULARITY_DESC',
-    };
-    args.write(', sort: [$sortValue]');
-
-    return _mediaList('''
-      query (\$page: Int, \$perPage: Int) {
-        Page(page: \$page, perPage: \$perPage) {
-          media(${args.toString()}) { $_mediaFields }
-        }
+    String buildArgs({bool? adult}) {
+      final b = StringBuffer('type: ANIME');
+      if (adult == true) {
+        b.write(', isAdult: true');
+      } else {
+        b.write(', isAdult: false');
       }
-    ''', variables: {'page': page, 'perPage': perPage}, token: token);
+      if (query.trim().isNotEmpty) {
+        final safe = query.trim().replaceAll('"', '\\\\"');
+        b.write(', search: "$safe"');
+      }
+      if (genres.isNotEmpty) {
+        b.write(', genre_in: ${jsonEncode(genres)}');
+      }
+      if (yearRange != null && yearRange.isNotEmpty) {
+        b.write(', seasonYear: $yearRange');
+      }
+      if (format != null && format.isNotEmpty) {
+        b.write(', format: $format');
+      }
+      if (status != null && status.isNotEmpty) {
+        b.write(', status: $status');
+      }
+      if (mode == 'This Season' && season != null && seasonYear != null) {
+        b.write(', season: $season, seasonYear: $seasonYear');
+      }
+      final sortValue = switch (sort) {
+        'Score' => 'SCORE_DESC',
+        'Newest' => 'START_DATE_DESC',
+        'Title' => 'TITLE_ROMAJI',
+        'Trending' => 'TRENDING_DESC',
+        _ => mode == 'Trending' ? 'TRENDING_DESC' : 'POPULARITY_DESC',
+      };
+      b.write(', sort: [$sortValue]');
+      return b.toString();
+    }
+
+    if (!includeAdult || page != 1) {
+      final args = buildArgs(adult: false);
+      return _mediaList('''\n      query (\$page: Int, \$perPage: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(${args}) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage}, token: token);
+    }
+    final nonAdult = await _mediaList('''\n      query (\$page: Int, \$perPage: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(${buildArgs(adult: false)}) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage}, token: token);
+    final adult = await _mediaList('''\n      query (\$page: Int, \$perPage: Int) {\n        Page(page: \$page, perPage: \$perPage) {\n          media(${buildArgs(adult: true)}) { $_mediaFields }\n        }\n      }\n    ''', variables: {'page': page, 'perPage': perPage}, token: token);
+    return _mergeAnime(nonAdult, adult, perPage);
   }
 
   Future<AnimeDetails> mediaDetails(int id, {String? token}) async {
-    final data = await _post('''
-      query (\$id: Int) {
-        Media(id: \$id, type: ANIME) {
-          $_mediaFields
-          relations {
-            edges {
-              relationType(version: 2)
-              node { id title { romaji english native } coverImage { large } format status episodes mediaListEntry { id status progress scoreRaw: score(format: POINT_100) } }
-            }
-          }
-          recommendations(perPage: 10, sort: [RATING_DESC]) {
-            nodes {
-              mediaRecommendation {
-                id title { romaji english native } coverImage { extraLarge large } format status episodes seasonYear averageScore genres mediaListEntry { id status progress scoreRaw: score(format: POINT_100) }
-              }
-            }
-          }
-        }
-      }
-    ''', variables: {'id': id}, token: token);
+    final data = await _post('''\n      query (\$id: Int) {\n        Media(id: \$id, type: ANIME) {\n          $_mediaFields\n          relations {\n            edges {\n              relationType(version: 2)\n              node { id title { romaji english native } coverImage { large } format status episodes mediaListEntry { id status progress scoreRaw: score(format: POINT_100) } }\n            }\n          }\n          recommendations(perPage: 10, sort: [RATING_DESC]) {\n            nodes {\n              mediaRecommendation {\n                id title { romaji english native } coverImage { extraLarge large } format status episodes seasonYear averageScore genres mediaListEntry { id status progress scoreRaw: score(format: POINT_100) }\n              }\n            }\n          }\n        }\n      }\n    ''', variables: {'id': id}, token: token);
     final media = data['Media'] as Map<String, dynamic>?;
     if (media == null) {
       throw const AniListException('This anime was not found on AniList.');
@@ -266,9 +272,7 @@ class AniListClient {
   }
 
   Future<UserProfile> viewer(String token) async {
-    final data = await _post('''
-      query { Viewer { id name avatar { large medium } } }
-    ''', token: token);
+    final data = await _post('''\n      query { Viewer { id name avatar { large medium } } }\n    ''', token: token);
     final viewer = data['Viewer'] as Map<String, dynamic>?;
     if (viewer == null) {
       throw const AniListException('Your AniList session is invalid. Reconnect your account in Settings.', statusCode: 401);
@@ -278,22 +282,7 @@ class AniListClient {
 
   /// Returns all anime list entries for the user, grouped by [ListStatus].
   Future<Map<ListStatus, List<Anime>>> mediaList(int userId, {required String token}) async {
-    final data = await _post('''
-      query (\$userId: Int) {
-        MediaListCollection(userId: \$userId, type: ANIME, forceSingleCompletedList: false) {
-          lists {
-            entries {
-              id
-              status
-              progress
-              scoreRaw: score(format: POINT_100)
-              updatedAt
-              media { $_mediaFields }
-            }
-          }
-        }
-      }
-    ''', variables: {'userId': userId}, token: token);
+    final data = await _post('''\n      query (\$userId: Int) {\n        MediaListCollection(userId: \$userId, type: ANIME, forceSingleCompletedList: false) {\n          lists {\n            entries {\n              id\n              status\n              progress\n              scoreRaw: score(format: POINT_100)\n              updatedAt\n              media { $_mediaFields }\n            }\n          }\n        }\n      }\n    ''', variables: {'userId': userId}, token: token);
     final collection = data['MediaListCollection'] as Map<String, dynamic>?;
     final lists = (collection?['lists'] as List?) ?? const [];
     final result = <ListStatus, List<Anime>>{};
@@ -326,13 +315,7 @@ class AniListClient {
     int? score,
     int? entryId,
   }) async {
-    final data = await _post('''
-      mutation (\$mediaId: Int, \$status: MediaListStatus, \$progress: Int, \$score: Int, \$entryId: Int) {
-        SaveMediaListEntry(mediaId: \$mediaId, status: \$status, progress: \$progress, scoreRaw: \$score, id: \$entryId) {
-          id status progress scoreRaw: score(format: POINT_100) updatedAt
-        }
-      }
-    ''', token: token, variables: {
+    final data = await _post('''\n      mutation (\$mediaId: Int, \$status: MediaListStatus, \$progress: Int, \$score: Int, \$entryId: Int) {\n        SaveMediaListEntry(mediaId: \$mediaId, status: \$status, progress: \$progress, scoreRaw: \$score, id: \$entryId) {\n          id status progress scoreRaw: score(format: POINT_100) updatedAt\n        }\n      }\n    ''', token: token, variables: {
       'mediaId': mediaId,
       if (status != null) 'status': status.apiValue,
       if (progress != null) 'progress': progress,
@@ -347,11 +330,6 @@ class AniListClient {
   }
 
   Future<void> deleteEntry(String token, int entryId) async {
-    await _post('''
-      mutation (\$id: Int) {
-        DeleteMediaListEntry(id: \$id) { deleted }
-      }
-    ''', token: token, variables: {'id': entryId});
+    await _post('''\n      mutation (\$id: Int) {\n        DeleteMediaListEntry(id: \$id) { deleted }\n      }\n    ''', token: token, variables: {'id': entryId});
   }
 }
-

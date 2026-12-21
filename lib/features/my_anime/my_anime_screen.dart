@@ -711,11 +711,21 @@ class _MobileCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    anime.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: ZText.cardTitle(compact: true),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          anime.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: ZText.cardTitle(compact: true),
+                        ),
+                      ),
+                      if (anime.isAdult) ...[
+                        const SizedBox(width: 6),
+                        const MonoBadge('18+', color: Colors.white, background: Color(0xD9C0392B)),
+                      ],
+                    ],
                   ),
                   const SizedBox(height: 5),
                   Text(
